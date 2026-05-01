@@ -1,0 +1,345 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  UNKNOWN
+}
+
+enum BusinessType {
+  CORPORATE
+  INSURANCE
+  HOSPITAL
+  CLINIC
+  LAB
+  OTHER
+}
+
+enum StaffStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  REJECTED
+}
+
+enum BillTargetType {
+  CUSTOMER
+  FAMILY
+  BUSINESS
+}
+
+enum BillStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMode {
+  CASH
+  CARD
+  UPI
+  NET_BANKING
+  CHEQUE
+  CREDIT
+  OTHER
+}
+
+enum OtpPurpose {
+  CUSTOMER_ONBOARDING
+  PATIENT_LOGIN
+  STAFF_LOGIN
+  B2B_LOGIN
+}
+
+enum OtpStatus {
+  PENDING
+  VERIFIED
+  EXPIRED
+  FAILED
+}
+
+model Customer {
+  id             String         @id @default(cuid())
+  customerCode   String         @unique
+  firstName      String
+  middleName     String?
+  lastName       String
+  dateOfBirth    DateTime?
+  gender         Gender         @default(UNKNOWN)
+  phone          String         @unique
+  email          String?
+  addressLine1   String?
+  addressLine2   String?
+  familyId       String?
+  businessId     String?
+  registeredById String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  family           Family?         @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  primaryForFamily Family?         @relation("FamilyPrimaryCustomer")
+  business         Business?       @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  registeredBy     Staff?          @relation("CustomerRegisteredBy", fields: [registeredById], references: [id], onDelete: SetNull)
+  bills            BillingRecord[] @relation("CustomerBills")
+  familyBills      BillingRecord[] @relation("BillPatient")
+  links            CustomerLink[]
+  otpSessions      OtpSession[]
+
+  @@index([familyId])
+  @@index([businessId])
+  @@index([phone])
+  @@index([lastName, firstName])
+}
+
+model Family {
+  id                String   @id @default(cuid())
+  familyCode        String   @unique
+  displayName       String
+  primaryCustomerId String?  @unique
+  billingPhone      String?
+  billingEmail      String?
+  addressLine1      String?
+  addressLine2      String?
+  city              String?
+  state             String?
+  postalCode        String?
+  createdByStaffId  String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  primaryCustomer Customer?       @relation("FamilyPrimaryCustomer", fields: [primaryCustomerId], references: [id], onDelete: SetNull)
+  members         Customer[]
+  createdBy       Staff?          @relation("FamilyCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  bills           BillingRecord[] @relation("FamilyBills")
+
+  @@index([displayName])
+}
+
+model Business {
+  id                String       @id @default(cuid())
+  businessCode      String       @unique
+  name              String
+  type              BusinessType @default(CORPORATE)
+  gstNumber         String?
+  contactPersonName String?
+  contactPhone      String?
+  contactEmail      String?
+  billingAddress1   String?
+  billingAddress2   String?
+  city              String?
+  state             String?
+  postalCode        String?
+  creditLimit       Decimal      @default(0) @db.Decimal(12, 2)
+  isActive          Boolean      @default(true)
+  createdByStaffId  String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  customers Customer[]
+  createdBy Staff?          @relation("BusinessCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  bills     BillingRecord[] @relation("BusinessBills")
+
+  @@index([name])
+  @@index([contactPhone])
+}
+
+model Staff {
+  id             String      @id @default(cuid())
+  employeeCode   String      @unique
+  firstName      String
+  middleName     String?
+  lastName       String
+  phone          String      @unique
+  email          String?     @unique
+  status         StaffStatus @default(PENDING)
+  passwordHash   String?
+  approvedById   String?
+  approvedAt     DateTime?
+  rejectedReason String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  approvedBy          Admin?          @relation("AdminApprovedStaff", fields: [approvedById], references: [id], onDelete: SetNull)
+  adminProfile        Admin?
+  registeredCustomers Customer[]      @relation("CustomerRegisteredBy")
+  createdFamilies     Family[]        @relation("FamilyCreatedBy")
+  createdBusinesses   Business[]      @relation("BusinessCreatedBy")
+  createdBills        BillingRecord[] @relation("BillCreatedBy")
+  cancelledBills      BillingRecord[] @relation("BillCancelledBy")
+  payments            Payment[]       @relation("PaymentReceivedBy")
+  customerLinks       CustomerLink[]  @relation("CustomerLinkStaff")
+  auditLogs           AuditLog[]
+
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  staffId      String   @unique
+  isSuperAdmin Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  staff         Staff   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  approvedStaff Staff[] @relation("AdminApprovedStaff")
+}
+
+model BillingRecord {
+  id                 String         @id @default(cuid())
+  billNumber         String         @unique
+  targetType         BillTargetType
+  customerId         String?
+  familyId           String?
+  businessId         String?
+  patientCustomerId  String?
+  subtotal           Decimal        @default(0) @db.Decimal(12, 2)
+  discountAmount     Decimal        @default(0) @db.Decimal(12, 2)
+  taxAmount          Decimal        @default(0) @db.Decimal(12, 2)
+  totalAmount        Decimal        @default(0) @db.Decimal(12, 2)
+  paidAmount         Decimal        @default(0) @db.Decimal(12, 2)
+  balanceAmount      Decimal        @default(0) @db.Decimal(12, 2)
+  status             BillStatus     @default(DRAFT)
+  paymentStatus      PaymentStatus  @default(PENDING)
+  notes              String?
+  createdByStaffId   String?
+  cancelledByStaffId String?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  issuedAt           DateTime?
+  dueAt              DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  customer        Customer?         @relation("CustomerBills", fields: [customerId], references: [id], onDelete: SetNull)
+  family          Family?           @relation("FamilyBills", fields: [familyId], references: [id], onDelete: SetNull)
+  business        Business?         @relation("BusinessBills", fields: [businessId], references: [id], onDelete: SetNull)
+  patientCustomer Customer?         @relation("BillPatient", fields: [patientCustomerId], references: [id], onDelete: SetNull)
+  createdBy       Staff?            @relation("BillCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  cancelledBy     Staff?            @relation("BillCancelledBy", fields: [cancelledByStaffId], references: [id], onDelete: SetNull)
+  items           BillingLineItem[]
+  payments        Payment[]
+
+  @@index([targetType])
+  @@index([customerId])
+  @@index([familyId])
+  @@index([businessId])
+  @@index([patientCustomerId])
+  @@index([createdAt])
+  @@index([status, paymentStatus])
+}
+
+model BillingLineItem {
+  id          String   @id @default(cuid())
+  billId      String
+  serviceCode String?
+  description String
+  quantity    Int      @default(1)
+  unitPrice   Decimal  @db.Decimal(12, 2)
+  discount    Decimal  @default(0) @db.Decimal(12, 2)
+  taxAmount   Decimal  @default(0) @db.Decimal(12, 2)
+  lineTotal   Decimal  @db.Decimal(12, 2)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bill BillingRecord @relation(fields: [billId], references: [id], onDelete: Cascade)
+
+  @@index([billId])
+  @@index([serviceCode])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  billId            String
+  amount            Decimal       @db.Decimal(12, 2)
+  mode              PaymentMode
+  status            PaymentStatus @default(PAID)
+  referenceNumber   String?
+  receivedByStaffId String?
+  receivedAt        DateTime      @default(now())
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  bill       BillingRecord @relation(fields: [billId], references: [id], onDelete: Cascade)
+  receivedBy Staff?        @relation("PaymentReceivedBy", fields: [receivedByStaffId], references: [id], onDelete: SetNull)
+
+  @@index([billId])
+  @@index([mode])
+  @@index([receivedAt])
+}
+
+model CustomerLink {
+  id              String   @id @default(cuid())
+  customerId      String
+  linkedByStaffId String?
+  oldFamilyId     String?
+  newFamilyId     String?
+  oldBusinessId   String?
+  newBusinessId   String?
+  reason          String?
+  createdAt       DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  linkedBy Staff?   @relation("CustomerLinkStaff", fields: [linkedByStaffId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([linkedByStaffId])
+  @@index([createdAt])
+}
+
+model OtpSession {
+  id            String     @id @default(cuid())
+  phone         String
+  purpose       OtpPurpose
+  provider      String     @default("MSG91")
+  providerTxnId String?
+  customerId    String?
+  attempts      Int        @default(0)
+  maxAttempts   Int        @default(3)
+  expiresAt     DateTime
+  verifiedAt    DateTime?
+  status        OtpStatus  @default(PENDING)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([phone, purpose, status])
+  @@index([customerId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorStaffId String?
+  action       String
+  entityType   String
+  entityId     String?
+  before       Json?
+  after        Json?
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  actor Staff? @relation(fields: [actorStaffId], references: [id], onDelete: SetNull)
+
+  @@index([actorStaffId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

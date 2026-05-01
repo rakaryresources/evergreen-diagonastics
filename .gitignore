@@ -2,9 +2,11 @@
 node_modules
 
 # output
+.next
 out
 dist
 *.tgz
+generated/prisma
 
 # code coverage
 coverage
