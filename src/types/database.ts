@@ -6,8 +6,7 @@ export type StaffRole =
   | "PHLEBOTOMIST"
   | "TECHNICIAN"
   | "DOCTOR"
-  | "MANAGER"
-  | "ADMIN";
+  | "MANAGER";
 
 export type StaffStatus = "PENDING" | "APPROVED" | "SUSPENDED" | "REJECTED";
 
