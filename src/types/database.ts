@@ -1,6 +1,6 @@
 export type BillingTargetType = "CUSTOMER" | "FAMILY" | "BUSINESS";
 
-export type StaffRole =
+export type EmployeeRole =
   | "RECEPTIONIST"
   | "BILLING"
   | "PHLEBOTOMIST"
@@ -8,7 +8,7 @@ export type StaffRole =
   | "DOCTOR"
   | "MANAGER";
 
-export type StaffStatus = "PENDING" | "APPROVED" | "SUSPENDED" | "REJECTED";
+export type EmployeeStatusType = "ACTIVE" | "SUSPENDED" | "TERMINATED";
 
 export type CustomerStatus = "ACTIVE" | "INACTIVE" | "BLOCKED" | "DECEASED";
 
@@ -42,13 +42,12 @@ export interface BusinessSummary {
   isActive: boolean;
 }
 
-export interface StaffSummary extends CustomerName {
+export interface EmployeeSummary extends CustomerName {
   id: string;
-  employeeCode: string;
-  phone: string;
+  phone: String;
   email?: string | null;
-  role: StaffRole;
-  status: StaffStatus;
+  role: EmployeeRole;
+  status: EmployeeStatusType;
 }
 
 export interface BillSummary {

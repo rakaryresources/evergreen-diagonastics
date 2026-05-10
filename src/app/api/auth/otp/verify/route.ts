@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
+import { verifyOtp as verifyMsg91Otp } from "@/lib/sms"
 
 const purposeByAudience = {
   patient: "PATIENT_LOGIN",
   b2b: "B2B_LOGIN",
 } as const
+
+function isDev() {
+  return process.env.NODE_ENV !== "production"
+}
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
@@ -20,35 +25,58 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const purpose = purposeByAudience[audience]
+
   const otpSession = await prisma.otpSession.findFirst({
     where: {
       phone,
-      purpose: purposeByAudience[audience],
+      purpose,
       status: "PENDING",
-      expiresAt: {
-        gt: new Date(),
-      },
+      expiresAt: { gt: new Date() },
     },
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: { createdAt: "desc" },
   })
 
   if (!otpSession) {
     return NextResponse.json({ error: "OTP expired or not found" }, { status: 400 })
   }
 
-  if (otpSession.providerTxnId !== otp) {
+  let verified = false
+
+  if (isDev()) {
+    verified = otpSession.providerTxnId === otp
+  } else {
+    if (!otpSession.providerTxnId) {
+      return NextResponse.json({ error: "Invalid OTP session" }, { status: 400 })
+    }
+
+    const result = await verifyMsg91Otp(otpSession.providerTxnId, otp)
+
+    if ("ok" in result) {
+      verified = true
+    }
+  }
+
+  if (!verified) {
+    const newAttempts = otpSession.attempts + 1
+    const failed = newAttempts >= otpSession.maxAttempts
+
     await prisma.otpSession.update({
       where: { id: otpSession.id },
       data: {
-        attempts: { increment: 1 },
-        status:
-          otpSession.attempts + 1 >= otpSession.maxAttempts ? "FAILED" : "PENDING",
+        attempts: newAttempts,
+        status: failed ? "FAILED" : "PENDING",
       },
     })
 
-    return NextResponse.json({ error: "Invalid OTP" }, { status: 400 })
+    return NextResponse.json(
+      {
+        error: failed
+          ? "Too many attempts. Please request a new OTP."
+          : "Invalid OTP",
+      },
+      { status: 400 },
+    )
   }
 
   await prisma.otpSession.update({
@@ -59,5 +87,33 @@ export async function POST(request: NextRequest) {
     },
   })
 
-  return NextResponse.json({ ok: true })
+  let needsOnboarding = false
+  let existingId: string | null = null
+
+  if (audience === "patient") {
+    const customer = await prisma.customer.findFirst({ where: { phone } })
+    if (customer) {
+      await prisma.otpSession.update({
+        where: { id: otpSession.id },
+        data: { customerId: customer.id },
+      })
+      existingId = customer.id
+    } else {
+      needsOnboarding = true
+    }
+  } else {
+    const business = await prisma.business.findFirst({ where: { contactPhone: phone } })
+    if (business) {
+      existingId = business.id
+    } else {
+      needsOnboarding = true
+    }
+  }
+
+  return NextResponse.json({
+    ok: true,
+    needsOnboarding,
+    existingId,
+    onboardingToken: needsOnboarding ? otpSession.id : null,
+  })
 }

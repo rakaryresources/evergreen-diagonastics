@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
+import { sendOtp } from "@/lib/sms"
 
 const purposeByAudience = {
   patient: "PATIENT_LOGIN",
   b2b: "B2B_LOGIN",
 } as const
 
-function createOtp() {
-  if (process.env.NODE_ENV !== "production") {
-    return "123456"
-  }
+function devOtp() {
+  return "123456"
+}
 
-  return Math.floor(100000 + Math.random() * 900000).toString()
+function isDev() {
+  return process.env.NODE_ENV !== "production"
 }
 
 export async function POST(request: NextRequest) {
@@ -24,21 +25,49 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Phone number is required" }, { status: 400 })
   }
 
-  const otp = createOtp()
+  const purpose = purposeByAudience[audience]
+
+  const expireOtpSessions = prisma.otpSession.updateMany({
+    where: {
+      phone,
+      purpose,
+      status: "PENDING",
+    },
+    data: { status: "EXPIRED" },
+  })
+
+  let provider = "DEV"
+  let providerTxnId: string | null = null
+
+  if (isDev()) {
+    providerTxnId = devOtp()
+  } else {
+    const result = await sendOtp(phone)
+
+    if ("error" in result) {
+      return NextResponse.json({ error: result.error }, { status: 502 })
+    }
+
+    provider = "MSG91"
+    providerTxnId = result.reqId
+  }
+
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000)
+
+  await expireOtpSessions
 
   await prisma.otpSession.create({
     data: {
       phone,
-      purpose: purposeByAudience[audience],
-      provider: process.env.NODE_ENV === "production" ? "SMS" : "DEV",
-      providerTxnId: otp,
+      purpose,
+      provider,
+      providerTxnId,
       expiresAt,
     },
   })
 
   return NextResponse.json({
     ok: true,
-    ...(process.env.NODE_ENV !== "production" ? { devOtp: otp } : {}),
+    ...(isDev() ? { devOtp: devOtp() } : {}),
   })
 }

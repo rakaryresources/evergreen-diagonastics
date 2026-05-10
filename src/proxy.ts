@@ -1,7 +1,16 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
+import { createServerClient } from "@supabase/ssr"
 
-const publicPaths = ["/login", "/signup", "/verify-otp", "/api/auth", "/pending-approval", "/_next/static", "/favicon.ico"]
+const publicPaths = [
+  "/login",
+  "/signup",
+  "/verify-otp",
+  "/api/auth",
+  "/pending-approval",
+  "/_next/static",
+  "/favicon.ico",
+]
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -11,73 +20,55 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const sessionCookie =
-    request.cookies.get("better-auth.session_token") ||
-    request.cookies.get("better-auth.session")
+  let supabaseResponse = NextResponse.next({ request })
 
-  if (!sessionCookie?.value) {
-    const loginUrl = new URL("/login", request.url)
-    loginUrl.searchParams.set("redirect", pathname)
-    return NextResponse.redirect(loginUrl)
-  }
-
-  try {
-    const origin = request.nextUrl.origin
-    const res = await fetch(`${origin}/api/auth/get-session`, {
-      headers: {
-        cookie: request.headers.get("cookie") ?? "",
-      },
-    })
-
-    if (!res.ok) {
-      const loginUrl = new URL("/login", request.url)
-      return NextResponse.redirect(loginUrl)
-    }
-
-    const session = await res.json()
-    const user = session?.user
-
-    if (!user) {
-      const loginUrl = new URL("/login", request.url)
-      return NextResponse.redirect(loginUrl)
-    }
-
-    if (pathname.startsWith("/admin") && user.role !== "admin") {
-      return NextResponse.redirect(new URL("/login", request.url))
-    }
-
-    if (pathname.startsWith("/b2b") && user.role !== "b2b") {
-      return NextResponse.redirect(new URL("/login", request.url))
-    }
-
-    if (pathname.startsWith("/user") && user.role !== "user") {
-      return NextResponse.redirect(new URL("/login", request.url))
-    }
-
-    if (pathname.startsWith("/staff")) {
-      if (user.role !== "staff") {
-        return NextResponse.redirect(new URL("/login", request.url))
-      }
-      const staffRes = await fetch(`${origin}/api/staff/me`, {
-        headers: {
-          cookie: request.headers.get("cookie") ?? "",
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
         },
-      })
-      if (staffRes.ok) {
-        const staff = await staffRes.json()
-        if (staff.status !== "APPROVED") {
-          return NextResponse.redirect(new URL("/pending-approval", request.url))
-        }
-      } else {
-        return NextResponse.redirect(new URL("/pending-approval", request.url))
-      }
-    }
-  } catch {
-    const loginUrl = new URL("/login", request.url)
-    return NextResponse.redirect(loginUrl)
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            request.cookies.set(name, value)
+            supabaseResponse.cookies.set(name, value, options)
+          })
+        },
+      },
+    },
+  )
+
+  const { data: { user }, error } = await supabase.auth.getUser()
+
+  if (error || !user) {
+    return NextResponse.redirect(new URL("/login", request.url))
   }
 
-  return NextResponse.next()
+  const role = user.user_metadata?.role as string | undefined
+
+  if (pathname.startsWith("/admin") && role !== "admin") {
+    return NextResponse.redirect(new URL("/login/admin", request.url))
+  }
+
+  if (pathname.startsWith("/employee") && role !== "employee") {
+    return NextResponse.redirect(new URL("/login/staff", request.url))
+  }
+
+  if (pathname.startsWith("/staff") && role !== "employee") {
+    return NextResponse.redirect(new URL("/login/staff", request.url))
+  }
+
+  if (pathname.startsWith("/b2b") && role !== "b2b") {
+    return NextResponse.redirect(new URL("/login/b2b", request.url))
+  }
+
+  if (pathname.startsWith("/user") && role !== "customer") {
+    return NextResponse.redirect(new URL("/login/user", request.url))
+  }
+
+  return supabaseResponse
 }
 
 export const config = {

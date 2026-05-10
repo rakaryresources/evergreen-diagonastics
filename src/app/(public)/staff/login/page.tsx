@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
 
 export default function StaffLoginPage() {
-  redirect("/login?role=staff")
+  redirect("/login/staff")
 }

@@ -1,9 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import * as React from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import { signOut } from "@/lib/auth/client"
+import { usePathname } from "next/navigation"
 import {
   LayoutDashboard,
   Users,
@@ -17,22 +16,15 @@ import {
   FileText,
   Receipt,
   CalendarCheck,
-  LogOut,
-  ChevronsUpDown,
+  UserCircle,
+  ChevronDown,
+  List,
+  Contact,
 } from "lucide-react"
 
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -44,12 +36,17 @@ import {
   SidebarMenuSubItem,
   SidebarMenuSubButton,
 } from "@/components/ui/sidebar"
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible"
 
 type NavItem = {
   title: string
   href: string
   icon: React.ComponentType<{ className?: string }>
-  children?: { title: string; href: string }[]
+  children?: { title: string; href: string; icon: React.ComponentType<{ className?: string }> }[]
 }
 
 type SidebarUser = {
@@ -60,7 +57,15 @@ type SidebarUser = {
 
 const adminNav: NavItem[] = [
   { title: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { title: "Staff", href: "/admin/staff", icon: UserCheck },
+  {
+    title: "Employees",
+    href: "/admin/employees",
+    icon: UserCheck,
+    children: [
+      { title: "List", href: "/admin/employees", icon: List },
+      { title: "Profile", href: "/admin/employees/profile", icon: Contact },
+    ],
+  },
   { title: "Users", href: "/admin/users", icon: Users },
   { title: "Billing", href: "/admin/billing", icon: CreditCard },
   { title: "Reports", href: "/admin/reports", icon: BarChart3 },
@@ -71,6 +76,7 @@ const staffNav: NavItem[] = [
   { title: "Patients", href: "/staff/patients", icon: Stethoscope },
   { title: "Tests", href: "/staff/tests", icon: FlaskConical },
   { title: "Billing", href: "/staff/billing", icon: CreditCard },
+  { title: "My Profile", href: "/staff/profile", icon: UserCircle },
 ]
 
 const b2bNav: NavItem[] = [
@@ -89,35 +95,94 @@ const userNav: NavItem[] = [
 
 const roleLabels: Record<string, string> = {
   admin: "Administrator",
-  staff: "Staff",
+  employee: "Employee",
   b2b: "Business Partner",
-  user: "Patient",
-}
-
-function getDisplayName(user: SidebarUser) {
-  return user.name || user.email?.split("@")[0] || "Profile"
-}
-
-function getInitials(user: SidebarUser) {
-  const displayName = getDisplayName(user)
-  const initials = displayName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase()
-
-  return initials || "U"
+  customer: "Patient",
 }
 
 function NavMenu({ items }: { items: NavItem[] }) {
   const pathname = usePathname()
 
+  // Initialize open state for collapsible groups based on current pathname
+  const [openMap, setOpenMap] = React.useState<Record<string, boolean>>(() => {
+    const map: Record<string, boolean> = {}
+    items.forEach((item) => {
+      if (item.children) {
+        map[item.href] = pathname === item.href || pathname.startsWith(item.href + "/")
+      }
+    })
+    return map
+  })
+
+  // Auto-open collapsible groups when navigating to a child route
+  React.useEffect(() => {
+    setOpenMap((prev) => {
+      const next = { ...prev }
+      let changed = false
+      items.forEach((item) => {
+        if (item.children) {
+          const shouldBeOpen = pathname === item.href || pathname.startsWith(item.href + "/")
+          if (shouldBeOpen && !next[item.href]) {
+            next[item.href] = true
+            changed = true
+          }
+        }
+      })
+      return changed ? next : prev
+    })
+  }, [pathname, items])
+
   return (
     <SidebarMenu>
       {items.map((item) => {
-        const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+        // Leaf items match exactly; parent items match their subtree
+        const isActive = item.children
+          ? pathname === item.href || pathname.startsWith(item.href + "/")
+          : pathname === item.href
+
+        if (item.children && item.children.length > 0) {
+          return (
+            <Collapsible
+              key={item.href}
+              open={openMap[item.href] ?? false}
+              onOpenChange={(open) =>
+                setOpenMap((prev) => ({ ...prev, [item.href]: open }))
+              }
+              className="group/collapsible"
+            >
+              <SidebarMenuItem>
+                <CollapsibleTrigger
+                  render={
+                    <SidebarMenuButton isActive={isActive} tooltip={item.title}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                      <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                    </SidebarMenuButton>
+                  }
+                />
+                <CollapsibleContent>
+                  <SidebarMenuSub>
+                    {item.children.map((child) => {
+                      const childActive = pathname === child.href
+                      return (
+                        <SidebarMenuSubItem key={child.href}>
+                          <SidebarMenuSubButton
+                            render={<Link href={child.href} />}
+                            isActive={childActive}
+                          >
+                            <child.icon />
+                            <span>{child.title}</span>
+                          </SidebarMenuSubButton>
+                        </SidebarMenuSubItem>
+                      )
+                    })}
+                  </SidebarMenuSub>
+                </CollapsibleContent>
+              </SidebarMenuItem>
+            </Collapsible>
+          )
+        }
+
         return (
           <SidebarMenuItem key={item.href}>
             <SidebarMenuButton
@@ -136,24 +201,18 @@ function NavMenu({ items }: { items: NavItem[] }) {
 }
 
 export function AppSidebar({ user }: { user: SidebarUser }) {
-  const router = useRouter()
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const userRole = user.role
-
-  async function handleSignOut() {
-    setProfileMenuOpen(false)
-    await signOut()
-    router.push("/login")
-  }
 
   const navItems = (() => {
     switch (userRole) {
       case "admin":
         return adminNav
+      case "employee":
       case "staff":
         return staffNav
       case "b2b":
         return b2bNav
+      case "customer":
       case "user":
         return userNav
       default:
@@ -171,7 +230,7 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
           <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
             <span className="text-sm font-semibold">Evergreen</span>
             <span className="text-xs text-sidebar-foreground/60">
-              {userRole ? roleLabels[userRole] ?? userRole : "Dashboard"}
+              {userRole ? (roleLabels[userRole] ?? userRole) : "Dashboard"}
             </span>
           </div>
         </div>
@@ -184,39 +243,6 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu open={profileMenuOpen} onOpenChange={setProfileMenuOpen}>
-              <DropdownMenuTrigger>
-                <SidebarMenuButton size="lg" tooltip={getDisplayName(user)}>
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-xs font-medium text-sidebar-accent-foreground">
-                    {getInitials(user)}
-                  </div>
-                  <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                    <span className="truncate font-medium">{getDisplayName(user)}</span>
-                    <span className="truncate text-xs text-sidebar-foreground/60">
-                      {user.email ?? (userRole ? roleLabels[userRole] ?? userRole : "Account")}
-                    </span>
-                  </div>
-                  <ChevronsUpDown className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                <DropdownMenuLabel>{getDisplayName(user)}</DropdownMenuLabel>
-                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                  {user.email ?? (userRole ? roleLabels[userRole] ?? userRole : "Account")}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={handleSignOut}>
-                  <LogOut />
-                  Log out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
     </Sidebar>
   )
 }

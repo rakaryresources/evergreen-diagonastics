@@ -7,11 +7,18 @@ datasource db {
   provider = "postgresql"
 }
 
+// ============ ENUMS ============
+
 enum Gender {
   MALE
   FEMALE
   OTHER
   UNKNOWN
+}
+
+enum PaymentMode {
+  CASH
+  BANK
 }
 
 enum BusinessType {
@@ -23,18 +30,17 @@ enum BusinessType {
   OTHER
 }
 
-enum StaffStatus {
-  PENDING
-  APPROVED
+enum EmployeeStatus {
+  ACTIVE
   SUSPENDED
-  REJECTED
+  TERMINATED
 }
 
 enum FamilyRole {
-  PRIME
-  FATHER
-  MOTHER
+  HEAD
+  SPOUSE
   CHILD
+  PARENT
   GUARDIAN
   OTHER
 }
@@ -42,7 +48,7 @@ enum FamilyRole {
 enum OtpPurpose {
   CUSTOMER_ONBOARDING
   PATIENT_LOGIN
-  STAFF_LOGIN
+  EMPLOYEE_LOGIN
   B2B_LOGIN
 }
 
@@ -53,6 +59,135 @@ enum OtpStatus {
   FAILED
 }
 
+// ============ AUTH: OTP Sessions ============
+
+model OtpSession {
+  id            String     @id @default(cuid())
+  phone         String
+  purpose       OtpPurpose
+  provider      String     @default("MSG91")
+  providerTxnId String?
+  customerId    String?
+  attempts      Int        @default(0)
+  maxAttempts   Int        @default(3)
+  expiresAt     DateTime
+  verifiedAt    DateTime?
+  consumedAt    DateTime?
+  blockedUntil  DateTime?
+  failureReason String?
+  status        OtpStatus  @default(PENDING)
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([phone, purpose, status])
+  @@index([customerId])
+  @@index([expiresAt])
+}
+
+// ============ PROFILES ============
+
+model Admin {
+  id           String   @id @default(cuid())
+  adminCode    String   @unique
+  firstName    String
+  middleName   String?
+  lastName     String
+  phone        String   @unique
+  email        String?  @unique
+  isSuperAdmin Boolean  @default(false)
+  userId       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  approvedStaff   Employee[] @relation("AdminApprovedStaff")
+  createdBranches Branch[]
+
+  @@index([userId])
+}
+
+model Employee {
+  id                String         @id @default(cuid())
+  title             String?
+  firstName         String
+  middleName        String?
+  lastName          String?
+  gender            Gender         @default(UNKNOWN)
+  dateOfBirth       DateTime?
+  age               Int?
+  bloodGroup        String?
+  phone             String         @unique
+  email             String?        @unique
+  status            EmployeeStatus @default(ACTIVE)
+  userId            String?
+  approvedByAdminId String?
+  approvedAt        DateTime?
+  branchId          String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  deletedAt         DateTime?
+
+  address       EmployeeAddress?
+  compensation  EmployeeCompensation?
+  documents     EmployeeDocument[]
+
+  approvedBy          Admin?                   @relation("AdminApprovedStaff", fields: [approvedByAdminId], references: [id], onDelete: SetNull)
+  branch              Branch?                  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  registeredCustomers Customer[]               @relation("CustomerRegisteredBy")
+  createdFamilies     Family[]                 @relation("FamilyCreatedBy")
+  createdBusinesses   Business[]               @relation("BusinessCreatedBy")
+  addedFamilyMembers  FamilyMember[]
+  customerLinks       CustomerBusinessLink[]
+
+  @@index([userId])
+  @@index([branchId])
+  @@index([phone])
+}
+
+model EmployeeDocument {
+  id         String  @id @default(cuid())
+  employeeId String
+  type       String
+  url        String?
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+}
+
+model EmployeeAddress {
+  id         String  @id @default(cuid())
+  employeeId String  @unique
+  city       String?
+  address    String?
+  houseNo    String?
+  whatsappNo String?
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeCompensation {
+  id                  String       @id @default(cuid())
+  employeeId          String       @unique
+  basicSalary         Decimal?     @db.Decimal(12, 2)
+  directAllowance     Decimal?     @db.Decimal(12, 2)
+  travellingAllowance Decimal?     @db.Decimal(12, 2)
+  esiNo               String?
+  pfNo                String?
+  mediclaimNo         String?
+  otherBenefits       String?
+  paymentMode         PaymentMode?
+  bankName            String?
+  accountNumber       String?
+  ifscCode            String?
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+// ============ OPERATIONAL ENTITIES ============
+
 model Customer {
   id             String    @id @default(cuid())
   customerCode   String    @unique
@@ -61,41 +196,27 @@ model Customer {
   lastName       String
   dateOfBirth    DateTime?
   gender         Gender    @default(UNKNOWN)
-  phone          String    @unique
+  phone          String
   email          String?
   addressLine1   String?
   addressLine2   String?
   city           String?
   state          String?
   postalCode     String?
-  businessId     String?
   registeredById String?
+  userId         String?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
 
   familyMembers FamilyMember[]
-  business      Business?      @relation(fields: [businessId], references: [id], onDelete: SetNull)
-  registeredBy  Staff?         @relation("CustomerRegisteredBy", fields: [registeredById], references: [id], onDelete: SetNull)
-  links         CustomerLink[]
+  registeredBy  Employee?                @relation("CustomerRegisteredBy", fields: [registeredById], references: [id], onDelete: SetNull)
+  businesses    CustomerBusinessLink[]
   otpSessions   OtpSession[]
 
-  @@index([businessId])
   @@index([phone])
   @@index([lastName, firstName])
-}
-
-model Family {
-  id               String   @id @default(cuid())
-  familyCode       String   @unique
-  displayName      String
-  createdByStaffId String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  members   FamilyMember[]
-  createdBy Staff?         @relation("FamilyCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
-
-  @@index([displayName])
+  @@index([userId])
 }
 
 model Business {
@@ -117,96 +238,69 @@ model Business {
   createdByStaffId  String?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
+  deletedAt         DateTime?
 
-  customers Customer[]
-  createdBy Staff?     @relation("BusinessCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  createdBy Employee?                @relation("BusinessCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  customers CustomerBusinessLink[]
 
   @@index([name])
   @@index([contactPhone])
 }
 
-model Staff {
-  id             String      @id @default(cuid())
-  firstName      String
-  middleName     String?
-  lastName       String
-  phone          String      @unique
-  email          String?     @unique
-  status         StaffStatus @default(PENDING)
-  userId         String?     @unique
-  passwordHash   String?
-  approvedByAdminId String?
-  approvedAt     DateTime?
-  rejectedReason String?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+model Branch {
+  id               String    @id @default(cuid())
+  branchCode       String    @unique
+  name             String
+  addressLine1     String?
+  addressLine2     String?
+  city             String?
+  state            String?
+  postalCode       String?
+  phone            String?
+  email            String?
+  isActive         Boolean   @default(true)
+  createdByAdminId String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
 
-  user                User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
-  approvedBy          Admin?         @relation("AdminApprovedStaff", fields: [approvedByAdminId], references: [id], onDelete: SetNull)
-  registeredCustomers Customer[]     @relation("CustomerRegisteredBy")
-  createdFamilies     Family[]       @relation("FamilyCreatedBy")
-  createdBusinesses   Business[]     @relation("BusinessCreatedBy")
-  customerLinks       CustomerLink[] @relation("CustomerLinkStaff")
-  addedFamilyMembers  FamilyMember[]
+  createdBy Admin?    @relation(fields: [createdByAdminId], references: [id], onDelete: SetNull)
+  employees Employee[]
+
+  @@index([name])
 }
 
-model Admin {
-  id           String   @id @default(cuid())
-  adminCode    String   @unique
-  firstName    String
-  middleName   String?
-  lastName     String
-  phone        String   @unique
-  email        String?  @unique
-  passwordHash String?
-  isSuperAdmin Boolean  @default(false)
-  userId       String?  @unique
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+// ============ RELATIONSHIP TABLES ============
 
-  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  approvedStaff Staff[]  @relation("AdminApprovedStaff")
-}
+model CustomerBusinessLink {
+  id         String   @id @default(cuid())
+  customerId String
+  businessId String
+  linkedById String?
+  notes      String?
+  createdAt  DateTime @default(now())
 
-model CustomerLink {
-  id              String   @id @default(cuid())
-  customerId      String
-  linkedByStaffId String?
-  oldFamilyId     String?
-  newFamilyId     String?
-  oldBusinessId   String?
-  newBusinessId   String?
-  reason          String?
-  createdAt       DateTime @default(now())
+  customer Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  linkedBy Employee? @relation(fields: [linkedById], references: [id], onDelete: SetNull)
 
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  linkedBy Staff?   @relation("CustomerLinkStaff", fields: [linkedByStaffId], references: [id], onDelete: SetNull)
-
+  @@unique([customerId, businessId])
   @@index([customerId])
-  @@index([linkedByStaffId])
-  @@index([createdAt])
+  @@index([businessId])
 }
 
-model OtpSession {
-  id            String     @id @default(cuid())
-  phone         String
-  purpose       OtpPurpose
-  provider      String     @default("MSG91")
-  providerTxnId String?
-  customerId    String?
-  attempts      Int        @default(0)
-  maxAttempts   Int        @default(3)
-  expiresAt     DateTime
-  verifiedAt    DateTime?
-  status        OtpStatus  @default(PENDING)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+model Family {
+  id               String   @id @default(cuid())
+  familyCode       String   @unique
+  displayName      String
+  createdByStaffId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  members   FamilyMember[]
+  createdBy Employee?      @relation("FamilyCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
 
-  @@index([phone, purpose, status])
-  @@index([customerId])
-  @@index([expiresAt])
+  @@index([displayName])
 }
 
 model FamilyMember {
@@ -214,83 +308,33 @@ model FamilyMember {
   familyId       String
   customerId     String
   role           FamilyRole @default(OTHER)
-  isPrimary      Boolean    @default(false)
   addedByStaffId String?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
   family   Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  addedBy  Staff?   @relation(fields: [addedByStaffId], references: [id], onDelete: SetNull)
+  addedBy  Employee?   @relation(fields: [addedByStaffId], references: [id], onDelete: SetNull)
 
   @@unique([familyId, customerId])
   @@index([familyId])
   @@index([customerId])
 }
 
-model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  role          String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+// ============ GOVERNANCE ============
 
-  staff    Staff?
-  admin    Admin?
-  sessions Session[]
-  accounts Account[]
+model AuditLog {
+  id          String   @id @default(cuid())
+  entityType  String
+  entityId    String
+  action      String
+  performedBy String?
+  oldData     Json?
+  newData     Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
 
-  @@unique([email])
-  @@map("user")
-}
-
-model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([token])
-  @@index([userId])
-  @@map("session")
-}
-
-model Account {
-  id                    String    @id
-  accountId             String
-  providerId            String
-  userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-
-  @@index([userId])
-  @@map("account")
-}
-
-model Verification {
-  id         String   @id
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@index([identifier])
-  @@map("verification")
+  @@index([entityType, entityId])
+  @@index([performedBy])
+  @@index([createdAt])
 }

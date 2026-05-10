@@ -1,44 +1,51 @@
 import Link from "next/link"
-
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { FieldSeparator } from "@/components/ui/field"
-import { B2BSignup } from "./b2b-signup"
-import { UserSignup } from "./user-signup"
+import { Stethoscope, Building2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 export default function SignupPage() {
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full max-w-md flex flex-col gap-6">
       <Card>
         <CardHeader>
-          <CardTitle>Sign up</CardTitle>
+          <CardTitle>Patient</CardTitle>
           <CardDescription>
-            Register as a patient or continue B2B onboarding with OTP.
+            Book diagnostic tests, view reports, and manage your health.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <UserSignup />
-          <FieldSeparator>or</FieldSeparator>
-          <B2BSignup />
-          <p className="text-center text-sm text-muted-foreground">
-            Staff member?{" "}
-            <Link href="/signup/staff" className="underline underline-offset-2 hover:text-foreground">
-              Register here
-            </Link>
-          </p>
-          <p className="text-center text-sm text-muted-foreground">
-            Already have access?{" "}
-            <Link href="/login" className="underline underline-offset-4">
-              Login
-            </Link>
-          </p>
+        <CardContent>
+          <Link href="/signup/user">
+            <Button className="w-full">
+              <Stethoscope />
+              I&apos;m a Patient
+            </Button>
+          </Link>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Business</CardTitle>
+          <CardDescription>
+            Corporate, insurance, hospitals, clinics, and labs.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link href="/signup/b2b">
+            <Button className="w-full" variant="outline">
+              <Building2 />
+              I&apos;m a Business
+            </Button>
+          </Link>
+        </CardContent>
+      </Card>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Already have access?{" "}
+        <Link href="/login" className="underline underline-offset-4">
+          Login
+        </Link>
+      </p>
     </div>
   )
 }

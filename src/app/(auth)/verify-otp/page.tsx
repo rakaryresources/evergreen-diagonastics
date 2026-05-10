@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { OtpLogin } from "../login/otp-login"
+import { OtpLoginForm } from "@/components/otp-login-form"
 
 type VerifyOtpSearchParams = {
   audience?: string
@@ -36,8 +36,8 @@ export default async function VerifyOtpPage({
         </CardHeader>
         <CardContent>
           <Suspense>
-            <OtpLogin
-              defaultAudience={getAudience(params.audience)}
+            <OtpLoginForm
+              audience={getAudience(params.audience)}
               initialPhone={params.phone ?? ""}
               initialStep={params.phone ? "otp" : "phone"}
             />

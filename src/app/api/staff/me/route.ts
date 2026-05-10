@@ -1,21 +1,39 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
-import { auth } from "@/lib/auth/server"
+import { createClient } from "@/lib/supabase/server"
 
 export async function GET(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers })
+  const supabase = await createClient()
+  const { data: { user }, error } = await supabase.auth.getUser()
 
-  if (!session?.user?.id) {
+  if (error || !user) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
   }
 
-  const staff = await prisma.staff.findUnique({
-    where: { userId: session.user.id },
+  const employee = await prisma.employee.findFirst({
+    where: { userId: user.id },
+    include: {
+      address: true,
+      compensation: true,
+      documents: true,
+    },
   })
 
-  if (!staff) {
-    return NextResponse.json({ error: "Staff profile not found" }, { status: 404 })
+  if (!employee) {
+    return NextResponse.json({ error: "Employee profile not found" }, { status: 404 })
   }
 
-  return NextResponse.json(staff)
+  return NextResponse.json({
+    employee: {
+      ...employee,
+      basicSalary: employee.compensation?.basicSalary?.toString() ?? null,
+      directAllowance: employee.compensation?.directAllowance?.toString() ?? null,
+      travellingAllowance: employee.compensation?.travellingAllowance?.toString() ?? null,
+      createdAt: employee.createdAt.toISOString(),
+      updatedAt: employee.updatedAt.toISOString(),
+      dateOfBirth: employee.dateOfBirth?.toISOString() ?? null,
+      approvedAt: employee.approvedAt?.toISOString() ?? null,
+      deletedAt: employee.deletedAt?.toISOString() ?? null,
+    },
+  })
 }

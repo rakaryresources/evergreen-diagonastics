@@ -134,7 +134,7 @@ function DropdownMenuContent({
     }
 
     setPosition({
-      top: triggerRect.top - sideOffset,
+      top: triggerRect.bottom + sideOffset,
       left: Math.max(8, Math.min(left, window.innerWidth - contentWidth - 8)),
     })
   }, [triggerRef, align, sideOffset])
@@ -184,7 +184,6 @@ function DropdownMenuContent({
       style={{
         top: position.top,
         left: position.left,
-        transform: "translateY(-100%)",
       }}
       {...props}
     >
@@ -197,26 +196,32 @@ function DropdownMenuContent({
 function DropdownMenuItem({
   className,
   onSelect,
+  disabled = false,
   ...props
 }: React.ComponentProps<"div"> & {
   onSelect?: () => void
+  disabled?: boolean
 }) {
   const { setOpen } = useDropdown()
 
   return (
     <div
       role="menuitem"
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
       data-slot="dropdown-menu-item"
+      data-disabled={disabled ? "" : undefined}
       className={cn(
         "relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
         className
       )}
       onClick={() => {
+        if (disabled) return
         onSelect?.()
         setOpen(false)
       }}
       onKeyDown={(e) => {
+        if (disabled) return
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault()
           onSelect?.()

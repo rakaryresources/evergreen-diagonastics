@@ -4,6 +4,8 @@ import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { seedAdmin } from "@/lib/auth/seed";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -19,9 +21,12 @@ export default function RootLayout({
 }>) {
 	seedAdmin()
 	return (
-		<html lang="en" className={cn("font-sans", geist.variable)}>
+		<html lang="en" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
 			<body>
-				<TooltipProvider>{children}</TooltipProvider>
+				<ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+					<TooltipProvider>{children}</TooltipProvider>
+					<Toaster />
+				</ThemeProvider>
 			</body>
 		</html>
 	);

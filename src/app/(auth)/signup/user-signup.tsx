@@ -63,7 +63,10 @@ export function UserSignup() {
           {loading ? "Sending OTP..." : "Continue with OTP"}
         </Button>
         <FieldDescription className="text-center">
-          Staff or admin? <Link href="/login?role=staff">Use Google login</Link>
+          Already registered?{" "}
+          <Link href="/login/user" className="underline underline-offset-2 hover:text-foreground">
+            Login here
+          </Link>
         </FieldDescription>
       </FieldGroup>
     </form>

@@ -1,7 +1,8 @@
 "use client"
 
-import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar"
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "./app-sidebar"
+import { DashboardNavbar } from "./dashboard-navbar"
 
 export function DashboardLayout({
   user,
@@ -20,9 +21,7 @@ export function DashboardLayout({
     <SidebarProvider defaultOpen={defaultSidebarOpen ?? true}>
       <AppSidebar user={user} />
       <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger />
-        </header>
+        <DashboardNavbar user={user} />
         <div className="p-6">{children}</div>
       </SidebarInset>
     </SidebarProvider>
