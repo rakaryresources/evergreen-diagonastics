@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
-import { createClient } from "@/lib/supabase/server"
+import { requireAdminFromRequest } from "@/lib/auth/rbac"
 
 function calculateAge(dob: Date): number {
   const today = new Date()
@@ -14,10 +14,9 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const supabase = await createClient()
-  const { data: { user }, error } = await supabase.auth.getUser()
-
-  if (error || !user || user.user_metadata?.role !== "admin") {
+  try {
+    requireAdminFromRequest(request)
+  } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
 
@@ -27,8 +26,6 @@ export async function GET(
     where: { id },
     include: {
       address: true,
-      compensation: true,
-      documents: true,
     },
   })
 
@@ -39,9 +36,6 @@ export async function GET(
   return NextResponse.json({
     employee: {
       ...employee,
-      basicSalary: employee.compensation?.basicSalary?.toString() ?? null,
-      directAllowance: employee.compensation?.directAllowance?.toString() ?? null,
-      travellingAllowance: employee.compensation?.travellingAllowance?.toString() ?? null,
       createdAt: employee.createdAt.toISOString(),
       updatedAt: employee.updatedAt.toISOString(),
       dateOfBirth: employee.dateOfBirth?.toISOString() ?? null,
@@ -55,10 +49,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const supabase = await createClient()
-  const { data: { user }, error } = await supabase.auth.getUser()
-
-  if (error || !user || user.user_metadata?.role !== "admin") {
+  try {
+    requireAdminFromRequest(request)
+  } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
 
@@ -73,9 +66,6 @@ export async function PUT(
   const {
     title, firstName, middleName, lastName, gender, dateOfBirth, bloodGroup,
     city, address, houseNo, whatsappNo,
-    basicSalary, directAllowance, travellingAllowance, esiNo, pfNo, mediclaimNo,
-    otherBenefits, paymentMode, bankName, accountNumber, ifscCode,
-    offerLetter, joiningLetter, experienceLetter,
   } = body
 
   const parsedDob = dateOfBirth ? new Date(dateOfBirth) : null
@@ -112,49 +102,6 @@ export async function PUT(
         whatsappNo: whatsappNo ?? null,
       },
     })
-
-    await tx.employeeCompensation.upsert({
-      where: { employeeId: id },
-      create: {
-        employeeId: id,
-        basicSalary: basicSalary ?? null,
-        directAllowance: directAllowance ?? null,
-        travellingAllowance: travellingAllowance ?? null,
-        esiNo: esiNo ?? null,
-        pfNo: pfNo ?? null,
-        mediclaimNo: mediclaimNo ?? null,
-        otherBenefits: otherBenefits ?? null,
-        paymentMode: paymentMode ?? null,
-        bankName: bankName ?? null,
-        accountNumber: accountNumber ?? null,
-        ifscCode: ifscCode ?? null,
-      },
-      update: {
-        basicSalary: basicSalary ?? null,
-        directAllowance: directAllowance ?? null,
-        travellingAllowance: travellingAllowance ?? null,
-        esiNo: esiNo ?? null,
-        pfNo: pfNo ?? null,
-        mediclaimNo: mediclaimNo ?? null,
-        otherBenefits: otherBenefits ?? null,
-        paymentMode: paymentMode ?? null,
-        bankName: bankName ?? null,
-        accountNumber: accountNumber ?? null,
-        ifscCode: ifscCode ?? null,
-      },
-    })
-
-    await tx.employeeDocument.deleteMany({ where: { employeeId: id } })
-
-    if (offerLetter) {
-      await tx.employeeDocument.create({ data: { employeeId: id, type: "OFFER_LETTER", url: offerLetter } })
-    }
-    if (joiningLetter) {
-      await tx.employeeDocument.create({ data: { employeeId: id, type: "JOINING_LETTER", url: joiningLetter } })
-    }
-    if (experienceLetter) {
-      await tx.employeeDocument.create({ data: { employeeId: id, type: "EXPERIENCE_LETTER", url: experienceLetter } })
-    }
   })
 
   return NextResponse.json({ success: true })
@@ -164,10 +111,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const supabase = await createClient()
-  const { data: { user }, error } = await supabase.auth.getUser()
-
-  if (error || !user || user.user_metadata?.role !== "admin") {
+  try {
+    requireAdminFromRequest(request)
+  } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
 
@@ -180,8 +126,6 @@ export async function DELETE(
 
   await prisma.$transaction(async (tx) => {
     await tx.employeeAddress.deleteMany({ where: { employeeId: id } })
-    await tx.employeeCompensation.deleteMany({ where: { employeeId: id } })
-    await tx.employeeDocument.deleteMany({ where: { employeeId: id } })
     await tx.employee.delete({ where: { id } })
   })
 

@@ -37,7 +37,7 @@ export function B2BSignup() {
       return
     }
 
-    window.location.href = `/verify-otp?audience=b2b&phone=${encodeURIComponent(contactPhone)}`
+    window.location.href = `/verify-otp?audience=b2b&phone=${encodeURIComponent(contactPhone)}&businessName=${encodeURIComponent(businessName)}`
   }
 
   return (

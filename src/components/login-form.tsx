@@ -13,7 +13,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { createClient } from "@/lib/supabase/client"
 
 type LoginRole = "employee" | "admin"
 
@@ -37,38 +36,21 @@ export function LoginForm({
     setError(null)
     setLoading(true)
 
-    const supabase = createClient()
-
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+    const res = await fetch("/api/auth/password/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, role }),
     })
 
-    if (signInError || !data.user) {
-      setError(signInError?.message ?? "Login failed")
+    const data = await res.json().catch(() => null)
+
+    if (!res.ok) {
+      setError(data?.error ?? "Login failed")
       setLoading(false)
       return
     }
 
-    const userRole = data.user.user_metadata?.role as string | undefined
-
-    if (isAdmin && userRole !== "admin") {
-      setError("This account does not have admin access")
-      setLoading(false)
-      return
-    }
-
-    if (!isAdmin && userRole !== "employee") {
-      setError("This account does not have employee access")
-      setLoading(false)
-      return
-    }
-
-    if (isAdmin) {
-      router.push("/admin")
-    } else {
-      router.push("/staff")
-    }
+    router.push(data?.redirectTo ?? (isAdmin ? "/admin" : "/employee"))
 
     setLoading(false)
   }
@@ -81,12 +63,12 @@ export function LoginForm({
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">
-                  {isAdmin ? "Admin Login" : "Staff Login"}
+                  {isAdmin ? "Admin Login" : "Employee Login"}
                 </h1>
                 <p className="text-balance text-muted-foreground">
                   {isAdmin
                     ? "Sign in with your admin credentials."
-                    : "Sign in with your staff credentials."}
+                    : "Sign in with your employee credentials."}
                 </p>
               </div>
               <Field>
@@ -128,14 +110,14 @@ export function LoginForm({
                     ? "Signing in..."
                     : isAdmin
                       ? "Sign in as Admin"
-                      : "Sign in as Staff"}
+                      : "Sign in as Employee"}
                 </Button>
               </Field>
             </FieldGroup>
           </form>
           <div className="relative hidden bg-muted md:block">
             <img
-              src="/placeholder.svg"
+              src="/login-bg.svg"
               alt="Evergreen"
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />

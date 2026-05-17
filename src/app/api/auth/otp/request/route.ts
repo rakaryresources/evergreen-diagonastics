@@ -27,6 +27,27 @@ export async function POST(request: NextRequest) {
 
   const purpose = purposeByAudience[audience]
 
+  const blockedSession = await prisma.otpSession.findFirst({
+    where: {
+      phone,
+      purpose,
+      status: "FAILED",
+      blockedUntil: { gt: new Date() },
+    },
+  })
+
+  if (blockedSession) {
+    const waitSeconds = Math.ceil(
+      (blockedSession.blockedUntil!.getTime() - Date.now()) / 1000,
+    )
+    return NextResponse.json(
+      {
+        error: `Too many attempts. Please wait ${waitSeconds} seconds before requesting a new OTP.`,
+      },
+      { status: 429 },
+    )
+  }
+
   const expireOtpSessions = prisma.otpSession.updateMany({
     where: {
       phone,

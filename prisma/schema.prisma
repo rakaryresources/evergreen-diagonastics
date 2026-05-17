@@ -16,11 +16,6 @@ enum Gender {
   UNKNOWN
 }
 
-enum PaymentMode {
-  CASH
-  BANK
-}
-
 enum BusinessType {
   CORPORATE
   INSURANCE
@@ -34,6 +29,11 @@ enum EmployeeStatus {
   ACTIVE
   SUSPENDED
   TERMINATED
+}
+
+enum CustomerStatus {
+  ACTIVE
+  SUSPENDED
 }
 
 enum FamilyRole {
@@ -57,6 +57,19 @@ enum OtpStatus {
   VERIFIED
   EXPIRED
   FAILED
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EMPLOYEE
+  B2B
+  CUSTOMER
+}
+
+enum AuthMethod {
+  EMAIL_PASSWORD
+  PHONE_OTP
 }
 
 // ============ AUTH: OTP Sessions ============
@@ -103,7 +116,7 @@ model Admin {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  approvedStaff   Employee[] @relation("AdminApprovedStaff")
+  approvedEmployees   Employee[] @relation("AdminApprovedEmployees")
   createdBranches Branch[]
 
   @@index([userId])
@@ -131,10 +144,8 @@ model Employee {
   deletedAt         DateTime?
 
   address       EmployeeAddress?
-  compensation  EmployeeCompensation?
-  documents     EmployeeDocument[]
 
-  approvedBy          Admin?                   @relation("AdminApprovedStaff", fields: [approvedByAdminId], references: [id], onDelete: SetNull)
+  approvedBy          Admin?                   @relation("AdminApprovedEmployees", fields: [approvedByAdminId], references: [id], onDelete: SetNull)
   branch              Branch?                  @relation(fields: [branchId], references: [id], onDelete: SetNull)
   registeredCustomers Customer[]               @relation("CustomerRegisteredBy")
   createdFamilies     Family[]                 @relation("FamilyCreatedBy")
@@ -147,41 +158,14 @@ model Employee {
   @@index([phone])
 }
 
-model EmployeeDocument {
-  id         String  @id @default(cuid())
-  employeeId String
-  type       String
-  url        String?
-  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-
-  @@index([employeeId])
-}
-
 model EmployeeAddress {
   id         String  @id @default(cuid())
   employeeId String  @unique
+  pincode    String?
   city       String?
+  state      String?
   address    String?
-  houseNo    String?
   whatsappNo String?
-
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-}
-
-model EmployeeCompensation {
-  id                  String       @id @default(cuid())
-  employeeId          String       @unique
-  basicSalary         Decimal?     @db.Decimal(12, 2)
-  directAllowance     Decimal?     @db.Decimal(12, 2)
-  travellingAllowance Decimal?     @db.Decimal(12, 2)
-  esiNo               String?
-  pfNo                String?
-  mediclaimNo         String?
-  otherBenefits       String?
-  paymentMode         PaymentMode?
-  bankName            String?
-  accountNumber       String?
-  ifscCode            String?
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
@@ -205,6 +189,7 @@ model Customer {
   postalCode     String?
   registeredById String?
   userId         String?
+  status         CustomerStatus @default(ACTIVE)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   deletedAt      DateTime?
@@ -235,16 +220,18 @@ model Business {
   postalCode        String?
   creditLimit       Decimal      @default(0) @db.Decimal(12, 2)
   isActive          Boolean      @default(true)
-  createdByStaffId  String?
+  createdByEmployeeId  String?
+  userId            String?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
   deletedAt         DateTime?
 
-  createdBy Employee?                @relation("BusinessCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  createdBy Employee?                @relation("BusinessCreatedBy", fields: [createdByEmployeeId], references: [id], onDelete: SetNull)
   customers CustomerBusinessLink[]
 
   @@index([name])
   @@index([contactPhone])
+  @@index([userId])
 }
 
 model Branch {
@@ -293,12 +280,12 @@ model Family {
   id               String   @id @default(cuid())
   familyCode       String   @unique
   displayName      String
-  createdByStaffId String?
+  createdByEmployeeId String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   members   FamilyMember[]
-  createdBy Employee?      @relation("FamilyCreatedBy", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  createdBy Employee?      @relation("FamilyCreatedBy", fields: [createdByEmployeeId], references: [id], onDelete: SetNull)
 
   @@index([displayName])
 }
@@ -308,13 +295,13 @@ model FamilyMember {
   familyId       String
   customerId     String
   role           FamilyRole @default(OTHER)
-  addedByStaffId String?
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  addedByEmployeeId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   family   Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  addedBy  Employee?   @relation(fields: [addedByStaffId], references: [id], onDelete: SetNull)
+  addedBy  Employee?   @relation(fields: [addedByEmployeeId], references: [id], onDelete: SetNull)
 
   @@unique([familyId, customerId])
   @@index([familyId])

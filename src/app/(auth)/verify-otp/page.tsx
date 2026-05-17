@@ -1,17 +1,11 @@
 import { Suspense } from "react"
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { OtpLoginForm } from "@/components/otp-login-form"
 
 type VerifyOtpSearchParams = {
   audience?: string
   phone?: string
+  businessName?: string
 }
 
 function getAudience(audience?: string) {
@@ -26,24 +20,21 @@ export default async function VerifyOtpPage({
   const params = await searchParams
 
   return (
-    <div className="w-full max-w-md">
-      <Card>
-        <CardHeader>
-          <CardTitle>Verify OTP</CardTitle>
-          <CardDescription>
-            Confirm your phone number to continue.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Suspense>
-            <OtpLoginForm
-              audience={getAudience(params.audience)}
-              initialPhone={params.phone ?? ""}
-              initialStep={params.phone ? "otp" : "phone"}
-            />
-          </Suspense>
-        </CardContent>
-      </Card>
+    <div className="flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
+      <div className="w-full max-w-sm md:max-w-4xl">
+        <Suspense>
+          <OtpLoginForm
+            audience={getAudience(params.audience)}
+            initialPhone={params.phone ?? ""}
+            initialStep={params.phone ? "otp" : "phone"}
+            extraParams={
+              params.businessName
+                ? { businessName: params.businessName }
+                : undefined
+            }
+          />
+        </Suspense>
+      </div>
     </div>
   )
 }

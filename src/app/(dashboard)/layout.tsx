@@ -1,5 +1,4 @@
-import { headers, cookies } from "next/headers"
-import { createServerClient } from "@supabase/ssr"
+import { cookies, headers } from "next/headers"
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout"
 
 export default async function DashboardRootLayout({
@@ -7,35 +6,23 @@ export default async function DashboardRootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const headersList = await headers()
   const cookieStore = await cookies()
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll()
-        },
-        setAll() {},
-      },
-    },
-  )
-
-  const { data: { user } } = await supabase.auth.getUser()
+  const email = headersList.get("x-auth-user-email")
+  const role = headersList.get("x-auth-user-role")
+  const name = headersList.get("x-auth-user-name")
 
   const sidebarState = cookieStore.get("sidebar_state")?.value
   const defaultSidebarOpen = sidebarState !== "false"
-
-  const role = (user?.user_metadata?.role as string) ?? null
 
   return (
     <DashboardLayout
       defaultSidebarOpen={defaultSidebarOpen}
       user={{
-        name: user?.user_metadata?.name as string ?? null,
-        email: user?.email ?? null,
-        role,
+        name: name ?? email?.split("@")[0] ?? null,
+        email: email ?? null,
+        role: role ?? null,
       }}
     >
       {children}

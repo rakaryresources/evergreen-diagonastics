@@ -40,7 +40,7 @@ export function EmployeeAddressForm({ city, address, houseNo, whatsappNo, onChan
           </Field>
           <Field data-invalid={!!e("whatsappNo")}>
             <FieldLabel htmlFor="dwhatsapp">WhatsApp</FieldLabel>
-            <Input id="dwhatsapp" type="tel" value={whatsappNo} onChange={(e) => onChange("whatsappNo", e.target.value)} placeholder="9876543210" aria-invalid={!!e("whatsappNo")} />
+            <Input id="dwhatsapp" type="text" inputMode="tel" autoComplete="tel" value={whatsappNo} onChange={(e) => onChange("whatsappNo", e.target.value)} placeholder="9876543210" aria-invalid={!!e("whatsappNo")} />
             {e("whatsappNo") && <FieldError>{e("whatsappNo")}</FieldError>}
           </Field>
         </FieldGroup>

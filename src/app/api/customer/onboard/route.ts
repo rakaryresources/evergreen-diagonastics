@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
+import { ensurePhoneAuthUser, createSupabaseSessionTokens } from "@/lib/auth/session"
 
 function generateCustomerCode() {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
@@ -63,10 +64,36 @@ export async function POST(request: NextRequest) {
   })
 
   if (existing) {
-    return NextResponse.json(
-      { error: "A customer with this phone number already exists" },
-      { status: 409 },
-    )
+    const { authUserId, email, password } = await ensurePhoneAuthUser({
+      phone: otpSession.phone,
+      role: "customer",
+      profileId: existing.id,
+      existingUserId: existing.userId,
+    })
+
+    const tokens = await createSupabaseSessionTokens({ email, password })
+
+    return NextResponse.json({
+      ok: true,
+      existing: true,
+      customer: {
+        id: existing.id,
+        customerCode: existing.customerCode,
+        firstName: existing.firstName,
+        lastName: existing.lastName,
+        phone: existing.phone,
+      },
+      redirectTo: "/user",
+      ...tokens,
+    })
+  }
+
+  let familyMember = false
+  const duplicatePhoneCount = await prisma.customer.count({
+    where: { phone: otpSession.phone },
+  })
+  if (duplicatePhoneCount > 0) {
+    familyMember = true
   }
 
   let customerCode = generateCustomerCode()
@@ -102,14 +129,89 @@ export async function POST(request: NextRequest) {
     data: { customerId: customer.id },
   })
 
-  return NextResponse.json({
-    ok: true,
-    customer: {
-      id: customer.id,
-      customerCode: customer.customerCode,
-      firstName: customer.firstName,
-      lastName: customer.lastName,
-      phone: customer.phone,
-    },
-  })
+  if (familyMember) {
+    const existingCustomers = await prisma.customer.findMany({
+      where: {
+        phone: otpSession.phone,
+        id: { not: customer.id },
+      },
+      include: { familyMembers: true },
+    })
+
+    let existingFamilyId: string | null = null
+
+    for (const ec of existingCustomers) {
+      if (ec.familyMembers.length > 0) {
+        existingFamilyId = ec.familyMembers[0].familyId
+        break
+      }
+    }
+
+    if (!existingFamilyId) {
+      let newFamilyCode = "FAM" + Math.random().toString(36).substring(2, 9).toUpperCase()
+      while (await prisma.family.findUnique({ where: { familyCode: newFamilyCode } })) {
+        newFamilyCode = "FAM" + Math.random().toString(36).substring(2, 9).toUpperCase()
+      }
+
+      const familyName = `${lastName} Family`
+      const newFamily = await prisma.family.create({
+        data: {
+          familyCode: newFamilyCode,
+          displayName: familyName,
+        },
+      })
+      existingFamilyId = newFamily.id
+
+      const headCustomer = existingCustomers[0]
+      await prisma.familyMember.create({
+        data: {
+          familyId: existingFamilyId,
+          customerId: headCustomer.id,
+          role: "HEAD",
+        },
+      })
+    }
+
+    await prisma.familyMember.create({
+      data: {
+        familyId: existingFamilyId,
+        customerId: customer.id,
+        role: "OTHER",
+      },
+    })
+  }
+
+  try {
+    const { authUserId, email, password } = await ensurePhoneAuthUser({
+      phone: otpSession.phone,
+      role: "customer",
+      profileId: customer.id,
+    })
+
+    await prisma.customer.update({
+      where: { id: customer.id },
+      data: { userId: authUserId },
+    })
+
+    const tokens = await createSupabaseSessionTokens({ email, password })
+
+    return NextResponse.json({
+      ok: true,
+      customer: {
+        id: customer.id,
+        customerCode: customer.customerCode,
+        firstName: customer.firstName,
+        lastName: customer.lastName,
+        phone: customer.phone,
+      },
+      redirectTo: "/user",
+      ...tokens,
+    })
+  } catch (err: any) {
+    console.error("[customer/onboard] auth setup failed:", err)
+    return NextResponse.json(
+      { error: err?.message ?? "Profile created but session failed" },
+      { status: 500 },
+    )
+  }
 }

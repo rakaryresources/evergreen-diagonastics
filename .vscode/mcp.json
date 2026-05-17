@@ -9,6 +9,10 @@
     },
     "better-auth": {
     "url": "https://mcp.better-auth.com/mcp"
-    }   
+    },
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@latest"]
+    }
   }
 }

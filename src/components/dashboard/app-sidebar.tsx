@@ -20,6 +20,7 @@ import {
   ChevronDown,
   List,
   Contact,
+  Heart,
 } from "lucide-react"
 
 import {
@@ -66,17 +67,26 @@ const adminNav: NavItem[] = [
       { title: "Profile", href: "/admin/employees/profile", icon: Contact },
     ],
   },
-  { title: "Users", href: "/admin/users", icon: Users },
+  {
+    title: "Users",
+    href: "/admin/users",
+    icon: Users,
+    children: [
+      { title: "List", href: "/admin/users", icon: List },
+      { title: "Profile", href: "/admin/users/profile", icon: Contact },
+      { title: "Families", href: "/admin/users/families", icon: Heart },
+    ],
+  },
   { title: "Billing", href: "/admin/billing", icon: CreditCard },
   { title: "Reports", href: "/admin/reports", icon: BarChart3 },
 ]
 
-const staffNav: NavItem[] = [
-  { title: "Dashboard", href: "/staff", icon: LayoutDashboard },
-  { title: "Patients", href: "/staff/patients", icon: Stethoscope },
-  { title: "Tests", href: "/staff/tests", icon: FlaskConical },
-  { title: "Billing", href: "/staff/billing", icon: CreditCard },
-  { title: "My Profile", href: "/staff/profile", icon: UserCircle },
+const employeeNav: NavItem[] = [
+  { title: "Dashboard", href: "/employee", icon: LayoutDashboard },
+  { title: "Patients", href: "/employee/patients", icon: Stethoscope },
+  { title: "Tests", href: "/employee/tests", icon: FlaskConical },
+  { title: "Billing", href: "/employee/billing", icon: CreditCard },
+  { title: "My Profile", href: "/employee/profile", icon: UserCircle },
 ]
 
 const b2bNav: NavItem[] = [
@@ -94,6 +104,7 @@ const userNav: NavItem[] = [
 ]
 
 const roleLabels: Record<string, string> = {
+  super_admin: "Super Admin",
   admin: "Administrator",
   employee: "Employee",
   b2b: "Business Partner",
@@ -205,15 +216,14 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
 
   const navItems = (() => {
     switch (userRole) {
+      case "super_admin":
       case "admin":
         return adminNav
       case "employee":
-      case "staff":
-        return staffNav
+        return employeeNav
       case "b2b":
         return b2bNav
       case "customer":
-      case "user":
         return userNav
       default:
         return []

@@ -43,7 +43,7 @@ export function EmployeePersonalForm({
             </Field>
             <Field data-invalid={!!e("firstName")}>
               <FieldLabel htmlFor="dfirstName">First name</FieldLabel>
-              <Input id="dfirstName" value={firstName} onChange={(e) => onChange("firstName", e.target.value)} required aria-invalid={!!e("firstName")} />
+              <Input id="dfirstName" value={firstName} onChange={(e) => onChange("firstName", e.target.value)} aria-invalid={!!e("firstName")} />
               {e("firstName") && <FieldError>{e("firstName")}</FieldError>}
             </Field>
             <Field data-invalid={!!e("middleName")}>
@@ -54,7 +54,7 @@ export function EmployeePersonalForm({
           </div>
           <Field data-invalid={!!e("lastName")}>
             <FieldLabel htmlFor="dlastName">Last name</FieldLabel>
-            <Input id="dlastName" value={lastName} onChange={(e) => onChange("lastName", e.target.value)} required aria-invalid={!!e("lastName")} />
+            <Input id="dlastName" value={lastName} onChange={(e) => onChange("lastName", e.target.value)} aria-invalid={!!e("lastName")} />
             {e("lastName") && <FieldError>{e("lastName")}</FieldError>}
           </Field>
           <div className="grid grid-cols-3 gap-2">

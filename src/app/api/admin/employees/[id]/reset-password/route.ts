@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { prisma } from "@/lib/db"
-import { createClient as createSupabaseServer } from "@/lib/supabase/server"
+import { requireAdminFromRequest } from "@/lib/auth/rbac"
 
 function generatePassword(): string {
   const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%"
@@ -16,10 +16,9 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const supabase = await createSupabaseServer()
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-
-  if (authError || !user || user.user_metadata?.role !== "admin") {
+  try {
+    requireAdminFromRequest(request)
+  } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
 

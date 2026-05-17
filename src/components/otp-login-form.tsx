@@ -19,6 +19,7 @@ import {
   InputOTPSlot,
   InputOTPSeparator,
 } from "@/components/ui/input-otp"
+import { createClient } from "@/lib/supabase/client"
 
 type OtpAudience = "patient" | "b2b"
 
@@ -27,17 +28,20 @@ export function OtpLoginForm({
   className,
   initialPhone = "",
   initialStep = "phone",
+  extraParams,
 }: {
   audience: OtpAudience
   className?: string
   initialPhone?: string
   initialStep?: "phone" | "otp"
+  extraParams?: Record<string, string>
 }) {
   const [phone, setPhone] = useState(initialPhone)
   const [otp, setOtp] = useState("")
   const [step, setStep] = useState<"phone" | "otp">(initialStep)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [resending, setResending] = useState(false)
 
   const isPatient = audience === "patient"
 
@@ -69,6 +73,24 @@ export function OtpLoginForm({
     setStep("otp")
   }
 
+  async function retryOtp() {
+    setError(null)
+    setResending(true)
+
+    const res = await fetch("/api/auth/otp/retry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, audience }),
+    })
+
+    setResending(false)
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => null)
+      setError(data?.error ?? "Could not resend OTP")
+    }
+  }
+
   async function verifyOtp(e: React.FormEvent) {
     e.preventDefault()
 
@@ -96,13 +118,24 @@ export function OtpLoginForm({
 
     const data = await res.json()
 
+    if (data.accessToken && data.refreshToken) {
+      const supabase = createClient()
+      await supabase.auth.setSession({
+        access_token: data.accessToken,
+        refresh_token: data.refreshToken,
+      })
+    }
+
     if (data.needsOnboarding) {
       const onboardingPath = isPatient ? "/onboarding/user" : "/onboarding/b2b"
-      window.location.href = `${onboardingPath}?token=${encodeURIComponent(data.onboardingToken)}&phone=${encodeURIComponent(phone)}`
+      const extraQuery = extraParams
+        ? "&" + new URLSearchParams(extraParams).toString()
+        : ""
+      window.location.href = `${onboardingPath}?token=${encodeURIComponent(data.onboardingToken)}&phone=${encodeURIComponent(phone)}${extraQuery}`
       return
     }
 
-    window.location.href = isPatient ? "/user" : "/b2b"
+    window.location.href = data.redirectTo ?? (isPatient ? "/user" : "/b2b")
   }
 
   function handleBack() {
@@ -171,10 +204,11 @@ export function OtpLoginForm({
                     Enter the 6 digit code sent to {phone}.{" "}
                     <button
                       type="button"
-                      className="underline underline-offset-2 hover:text-foreground"
-                      onClick={requestOtp}
+                      className="underline underline-offset-2 hover:text-foreground disabled:opacity-50"
+                      onClick={retryOtp}
+                      disabled={resending}
                     >
-                      Resend
+                      {resending ? "Resending..." : "Resend"}
                     </button>
                   </FieldDescription>
                 </Field>

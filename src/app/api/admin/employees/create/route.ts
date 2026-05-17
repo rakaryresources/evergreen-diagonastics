@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { prisma } from "@/lib/db"
-import { createClient as createSupabaseServer } from "@/lib/supabase/server"
+import { requireAdminFromRequest } from "@/lib/auth/rbac"
 
 function generatePassword(): string {
   const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%"
@@ -12,16 +12,24 @@ function generatePassword(): string {
   return password
 }
 
-export async function POST(request: NextRequest) {
-  const supabase = await createSupabaseServer()
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
+function calculateAge(dob: Date): number {
+  const today = new Date()
+  let age = today.getFullYear() - dob.getFullYear()
+  const m = today.getMonth() - dob.getMonth()
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--
+  return age
+}
 
-  if (authError || !user || user.user_metadata?.role !== "admin") {
+export async function POST(request: NextRequest) {
+  let auth
+  try {
+    auth = requireAdminFromRequest(request)
+  } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
 
   const adminRecord = await prisma.admin.findFirst({
-    where: { userId: user.id },
+    where: { userId: auth.auth.id },
   })
 
   if (!adminRecord) {
@@ -29,7 +37,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
-  const { firstName, middleName, lastName, email, phone, gender } = body
+  const { firstName, middleName, lastName, email, phone, gender, title, dateOfBirth, bloodGroup, city, address, houseNo, whatsappNo } = body
 
   if (!firstName || !lastName || !email || !phone) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
@@ -56,9 +64,13 @@ export async function POST(request: NextRequest) {
     email,
     password,
     email_confirm: true,
+    app_metadata: {
+      role: "employee",
+      authMethod: "EMAIL_PASSWORD",
+      forcePasswordChange: true,
+    },
     user_metadata: {
       name: `${firstName} ${lastName}`.trim(),
-      role: "employee",
     },
   })
 
@@ -69,19 +81,42 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const employee = await prisma.employee.create({
-    data: {
-      firstName,
-      middleName: middleName || null,
-      lastName,
-      email,
-      phone,
-      gender: gender || "UNKNOWN",
-      userId: authData.user.id,
-      status: "ACTIVE",
-      approvedByAdminId: adminRecord.id,
-      approvedAt: new Date(),
-    },
+  const parsedDob = dateOfBirth ? new Date(dateOfBirth) : null
+  const age = parsedDob ? calculateAge(parsedDob) : null
+
+  const employee = await prisma.$transaction(async (tx) => {
+    const emp = await tx.employee.create({
+      data: {
+        firstName,
+        middleName: middleName || null,
+        lastName,
+        email,
+        phone,
+        gender: gender || "UNKNOWN",
+        title: title || null,
+        dateOfBirth: parsedDob,
+        age,
+        bloodGroup: bloodGroup || null,
+        userId: authData.user.id,
+        status: "ACTIVE",
+        approvedByAdminId: adminRecord.id,
+        approvedAt: new Date(),
+      },
+    })
+
+    if (city || address || houseNo || whatsappNo) {
+      await tx.employeeAddress.create({
+        data: {
+          employeeId: emp.id,
+          city: city || null,
+          address: address || null,
+          houseNo: houseNo || null,
+          whatsappNo: whatsappNo || null,
+        },
+      })
+    }
+
+    return emp
   })
 
   return NextResponse.json({

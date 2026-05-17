@@ -45,7 +45,6 @@ type Props = {
 export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusToggling = false, mode = "employee" }: Props) {
   const [, startTransition] = useTransition()
   const hasAddress = employee.address && (employee.address.city || employee.address.address || employee.address.houseNo || employee.address.whatsappNo)
-  const hasCompensation = employee.compensation
   const displayAge = employee.age ?? calculateAgeFromDob(employee.dateOfBirth)
 
   const handleToggleStatus = () => {
@@ -175,59 +174,6 @@ export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusTog
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">No address added yet.</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {mode === "admin" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Compensation & Bank</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {hasCompensation ? (
-              <div className="flex flex-col">
-                <Row label="Basic salary">{employee.compensation?.basicSalary ? `₹${employee.compensation.basicSalary}` : undefined}</Row>
-                <Row label="DA">{employee.compensation?.directAllowance ? `₹${employee.compensation.directAllowance}` : undefined}</Row>
-                <Row label="TA">{employee.compensation?.travellingAllowance ? `₹${employee.compensation.travellingAllowance}` : undefined}</Row>
-                <Row label="ESI No">{employee.compensation?.esiNo}</Row>
-                <Row label="PF No">{employee.compensation?.pfNo}</Row>
-                <Row label="Mediclaim No">{employee.compensation?.mediclaimNo}</Row>
-                <Row label="Other benefits">{employee.compensation?.otherBenefits}</Row>
-                <Row label="Payment mode">{employee.compensation?.paymentMode}</Row>
-                <Row label="Bank name">{employee.compensation?.bankName}</Row>
-                <Row label="Account No">{employee.compensation?.accountNumber}</Row>
-                <Row label="IFSC">{employee.compensation?.ifscCode}</Row>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">No compensation details added yet.</p>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Documents</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {employee.documents.length > 0 ? (
-            <div className="flex flex-col">
-              {employee.documents.map((doc) => (
-                <div key={doc.id} className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
-                  <span className="text-xs text-muted-foreground">{doc.type.replace(/_/g, " ")}</span>
-                  <span className="text-sm">
-                    {doc.url ? (
-                      <a href={doc.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
-                        View
-                      </a>
-                    ) : "—"}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">No documents uploaded yet.</p>
           )}
         </CardContent>
       </Card>

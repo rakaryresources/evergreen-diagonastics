@@ -12,7 +12,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { EmployeeAvatar } from "./employee-avatar"
-import { EmployeeCreateDialog } from "./employee-create-dialog"
 import type { EmployeeSummary, StatusFilter } from "../../lib/types/types"
 
 const STATUS_TABS: StatusFilter[] = ["ALL", "ACTIVE", "SUSPENDED"]
@@ -47,7 +46,6 @@ export function EmployeeList() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
-  const [dialogOpen, setDialogOpen] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [deleteLoading, setDeleteLoading] = useState(false)
 
@@ -159,17 +157,11 @@ export function EmployeeList() {
           <Button variant="ghost" size="icon" onClick={fetchEmployees} disabled={loading}>
             <RefreshCw className={loading ? "animate-spin" : ""} data-icon="inline-start" />
           </Button>
-          <Button size="sm" onClick={() => setDialogOpen(true)}>
+          <Button size="sm" onClick={() => router.push("/admin/employees/new")}>
             <Plus data-icon="inline-start" />Add Employee
           </Button>
         </div>
       </div>
-
-      <EmployeeCreateDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        onCreated={fetchEmployees}
-      />
 
       {error && (
         <Alert variant="destructive">

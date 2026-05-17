@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
+import { ensurePhoneAuthUser, createSupabaseSessionTokens } from "@/lib/auth/session"
 
 function generateBusinessCode() {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
@@ -100,13 +101,36 @@ export async function POST(request: NextRequest) {
     },
   })
 
-  return NextResponse.json({
-    ok: true,
-    business: {
-      id: business.id,
-      businessCode: business.businessCode,
-      name: business.name,
-      contactPhone: business.contactPhone,
-    },
-  })
+  try {
+    const { authUserId, email, password } = await ensurePhoneAuthUser({
+      phone: otpSession.phone,
+      role: "b2b",
+      profileId: business.id,
+    })
+
+    await prisma.business.update({
+      where: { id: business.id },
+      data: { userId: authUserId },
+    })
+
+    const tokens = await createSupabaseSessionTokens({ email, password })
+
+    return NextResponse.json({
+      ok: true,
+      business: {
+        id: business.id,
+        businessCode: business.businessCode,
+        name: business.name,
+        contactPhone: business.contactPhone,
+      },
+      redirectTo: "/b2b",
+      ...tokens,
+    })
+  } catch (err: any) {
+    console.error("[business/onboard] auth setup failed:", err)
+    return NextResponse.json(
+      { error: err?.message ?? "Profile created but session failed" },
+      { status: 500 },
+    )
+  }
 }

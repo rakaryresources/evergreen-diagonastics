@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
 import { verifyOtp as verifyMsg91Otp } from "@/lib/sms"
+import { ensurePhoneAuthUser, createSupabaseSessionTokens } from "@/lib/auth/session"
 
 const purposeByAudience = {
   patient: "PATIENT_LOGIN",
@@ -66,6 +67,7 @@ export async function POST(request: NextRequest) {
       data: {
         attempts: newAttempts,
         status: failed ? "FAILED" : "PENDING",
+        blockedUntil: failed ? new Date(Date.now() + 5 * 60 * 1000) : null,
       },
     })
 
@@ -110,10 +112,53 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  if (!needsOnboarding && existingId) {
+    try {
+      const role = audience === "patient" ? "customer" : "b2b"
+      const { authUserId, email, password } = await ensurePhoneAuthUser({
+        phone,
+        role,
+        profileId: existingId,
+      })
+
+      if (audience === "patient") {
+        await prisma.customer.update({
+          where: { id: existingId },
+          data: { userId: authUserId },
+        })
+      } else {
+        await prisma.business.update({
+          where: { id: existingId },
+          data: { userId: authUserId },
+        })
+      }
+
+      await prisma.otpSession.update({
+        where: { id: otpSession.id },
+        data: { consumedAt: new Date() },
+      })
+
+      const tokens = await createSupabaseSessionTokens({ email, password })
+
+      return NextResponse.json({
+        ok: true,
+        needsOnboarding: false,
+        redirectTo: audience === "patient" ? "/user" : "/b2b",
+        ...tokens,
+      })
+    } catch (err: any) {
+      console.error("[otp/verify] session establishment failed:", err)
+      return NextResponse.json(
+        { error: err?.message ?? "Failed to create session" },
+        { status: 500 },
+      )
+    }
+  }
+
   return NextResponse.json({
     ok: true,
-    needsOnboarding,
+    needsOnboarding: true,
     existingId,
-    onboardingToken: needsOnboarding ? otpSession.id : null,
+    onboardingToken: otpSession.id,
   })
 }

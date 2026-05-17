@@ -103,7 +103,7 @@ export function EmployeeProfileGrid() {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch(`/api/admin/employees?limit=100`)
+      const res = await fetch(`/api/admin/employees?limit=20`)
       if (!res.ok) {
         const data = await res.json().catch(() => null)
         throw new Error(data?.error ?? "Failed to fetch employees")

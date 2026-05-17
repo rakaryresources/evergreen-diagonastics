@@ -55,7 +55,7 @@ export function DashboardNavbar({
   async function handleSignOut() {
     const supabase = createClient()
     await supabase.auth.signOut()
-    router.push("/login")
+    router.push(`/login/${user.role === "admin" ? "admin" : "employee"}`)
   }
 
   return (

@@ -28,8 +28,16 @@ export async function sendOtp(phone: string): Promise<{ reqId: string } | { erro
   const widgetId = getWidgetId()
 
   if (!isConfigured()) {
+    console.warn("[MSG91] sendOtp skipped — MSG91 not configured (missing AUTH_KEY or WIDGET_ID)")
     return { error: "MSG91 not configured" }
   }
+
+  const maskedPhone = phone.slice(-4).padStart(phone.length, "*")
+
+  console.log("[MSG91] sendOtp request →", {
+    widgetId,
+    identifier: maskedPhone,
+  })
 
   const res = await fetch(MSG91_BASE + "/sendOtp", {
     method: "POST",
@@ -42,7 +50,18 @@ export async function sendOtp(phone: string): Promise<{ reqId: string } | { erro
 
   const data = (await res.json().catch(() => null)) as Msg91SendOtpResponse | null
 
+  console.log("[MSG91] sendOtp response ←", {
+    status: res.status,
+    type: data?.type,
+    message: data?.message,
+    hasReqId: Boolean(data?.request_id),
+  })
+
   if (!res.ok && !data?.request_id && data?.type !== "success") {
+    console.error("[MSG91] sendOtp failed", {
+      status: res.status,
+      body: data,
+    })
     return { error: data?.message ?? data?.type ?? "Failed to send OTP" }
   }
 
@@ -57,8 +76,14 @@ export async function verifyOtp(
   const widgetId = getWidgetId()
 
   if (!isConfigured()) {
+    console.warn("[MSG91] verifyOtp skipped — MSG91 not configured")
     return { error: "MSG91 not configured" }
   }
+
+  console.log("[MSG91] verifyOtp request →", {
+    widgetId,
+    reqId: reqId.slice(0, 8) + "...",
+  })
 
   const res = await fetch(MSG91_BASE + "/verifyOtp", {
     method: "POST",
@@ -71,7 +96,17 @@ export async function verifyOtp(
 
   const data = (await res.json().catch(() => null)) as Msg91VerifyOtpResponse | null
 
+  console.log("[MSG91] verifyOtp response ←", {
+    status: res.status,
+    type: data?.type,
+    message: data?.message,
+  })
+
   if (!res.ok && data?.type !== "success") {
+    console.error("[MSG91] verifyOtp failed", {
+      status: res.status,
+      body: data,
+    })
     return { error: data?.message ?? data?.type ?? "Invalid OTP" }
   }
 
@@ -83,8 +118,14 @@ export async function retryOtp(reqId: string): Promise<{ ok: true } | { error: s
   const widgetId = getWidgetId()
 
   if (!isConfigured()) {
+    console.warn("[MSG91] retryOtp skipped — MSG91 not configured")
     return { error: "MSG91 not configured" }
   }
+
+  console.log("[MSG91] retryOtp request →", {
+    widgetId,
+    reqId: reqId.slice(0, 8) + "...",
+  })
 
   const res = await fetch(MSG91_BASE + "/retryOtp", {
     method: "POST",
@@ -95,7 +136,16 @@ export async function retryOtp(reqId: string): Promise<{ ok: true } | { error: s
     body: JSON.stringify({ widgetId, reqId }),
   })
 
+  console.log("[MSG91] retryOtp response ←", {
+    status: res.status,
+  })
+
   if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    console.error("[MSG91] retryOtp failed", {
+      status: res.status,
+      body,
+    })
     return { error: "Failed to retry OTP" }
   }
 

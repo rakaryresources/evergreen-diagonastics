@@ -1,0 +1,58 @@
+import { NextRequest, NextResponse } from "next/server"
+import { createClient } from "@supabase/supabase-js"
+import { prisma } from "@/lib/db"
+import { requireAdminFromRequest } from "@/lib/auth/rbac"
+
+function generatePassword(): string {
+  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%"
+  let password = ""
+  for (let i = 0; i < 12; i++) {
+    password += chars.charAt(Math.floor(Math.random() * chars.length))
+  }
+  return password
+}
+
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    requireAdminFromRequest(request)
+  } catch {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
+  }
+
+  const { id } = await params
+
+  const customer = await prisma.customer.findUnique({ where: { id } })
+  if (!customer) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 })
+  }
+
+  if (!customer.userId) {
+    return NextResponse.json({ error: "User has no auth account" }, { status: 400 })
+  }
+
+  const password = generatePassword()
+
+  const supabaseAdmin = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  )
+
+  const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+    customer.userId,
+    { password },
+  )
+
+  if (updateError) {
+    return NextResponse.json(
+      { error: updateError.message ?? "Failed to reset password" },
+      { status: 500 },
+    )
+  }
+
+  return NextResponse.json({
+    credentials: { email: customer.email, password },
+  })
+}

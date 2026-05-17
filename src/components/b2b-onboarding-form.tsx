@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { createClient } from "@/lib/supabase/client"
 
 type BusinessType = "CORPORATE" | "INSURANCE" | "HOSPITAL" | "CLINIC" | "LAB" | "OTHER"
 
@@ -87,7 +88,16 @@ export function B2BOnboardingForm({
       return
     }
 
-    router.push("/b2b")
+    const data = await res.json()
+    if (data.accessToken && data.refreshToken) {
+      const supabase = createClient()
+      await supabase.auth.setSession({
+        access_token: data.accessToken,
+        refresh_token: data.refreshToken,
+      })
+    }
+
+    router.push(data.redirectTo ?? "/b2b")
   }
 
   return (

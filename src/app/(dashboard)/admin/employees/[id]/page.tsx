@@ -19,8 +19,6 @@ import {
 } from "@/components/ui/dialog"
 import { EmployeePersonalForm } from "@/components/employees/employee-personal-form"
 import { EmployeeAddressForm } from "@/components/employees/employee-address-form"
-import { EmployeeCompensationForm } from "@/components/employees/employee-compensation-form"
-import { EmployeeDocumentsForm } from "@/components/employees/employee-documents-form"
 import { EmployeeDetailView } from "@/components/employees/employee-detail-view"
 import { employeeUpdateSchema, formatZodErrors, scrollToFirstError } from "@/lib/validations/employee"
 import { calculateAgeFromDob } from "@/lib/utils/age"
@@ -30,10 +28,6 @@ const EMPTY_FORM = {
   title: "", firstName: "", middleName: "", lastName: "", gender: "UNKNOWN" as const,
   dateOfBirth: "", bloodGroup: "",
   city: "", address: "", houseNo: "", whatsappNo: "",
-  basicSalary: "", directAllowance: "", travellingAllowance: "",
-  esiNo: "", pfNo: "", mediclaimNo: "", otherBenefits: "",
-  paymentMode: "", bankName: "", accountNumber: "", ifscCode: "",
-  offerLetter: "", joiningLetter: "", experienceLetter: "",
 }
 
 export default function EmployeeDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -72,9 +66,6 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   function cancelEdit() {
     if (!employee) return
     const emp = employee
-    const offerDoc = emp.documents?.find((d) => d.type === "OFFER_LETTER")
-    const joinDoc = emp.documents?.find((d) => d.type === "JOINING_LETTER")
-    const expDoc = emp.documents?.find((d) => d.type === "EXPERIENCE_LETTER")
     setForm({
       title: emp.title ?? "",
       firstName: emp.firstName,
@@ -87,20 +78,6 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
       address: emp.address?.address ?? "",
       houseNo: emp.address?.houseNo ?? "",
       whatsappNo: emp.address?.whatsappNo ?? "",
-      basicSalary: emp.compensation?.basicSalary ?? "",
-      directAllowance: emp.compensation?.directAllowance ?? "",
-      travellingAllowance: emp.compensation?.travellingAllowance ?? "",
-      esiNo: emp.compensation?.esiNo ?? "",
-      pfNo: emp.compensation?.pfNo ?? "",
-      mediclaimNo: emp.compensation?.mediclaimNo ?? "",
-      otherBenefits: emp.compensation?.otherBenefits ?? "",
-      paymentMode: emp.compensation?.paymentMode ?? "",
-      bankName: emp.compensation?.bankName ?? "",
-      accountNumber: emp.compensation?.accountNumber ?? "",
-      ifscCode: emp.compensation?.ifscCode ?? "",
-      offerLetter: offerDoc?.url ?? "",
-      joiningLetter: joinDoc?.url ?? "",
-      experienceLetter: expDoc?.url ?? "",
     })
     setFieldErrors({})
     setMode("view")
@@ -118,10 +95,6 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         const emp: EmployeeFull = data.employee
         setEmployee(emp)
 
-        const offerDoc = emp.documents?.find((d) => d.type === "OFFER_LETTER")
-        const joinDoc = emp.documents?.find((d) => d.type === "JOINING_LETTER")
-        const expDoc = emp.documents?.find((d) => d.type === "EXPERIENCE_LETTER")
-
         setForm({
           title: emp.title ?? "",
           firstName: emp.firstName,
@@ -134,20 +107,6 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
           address: emp.address?.address ?? "",
           houseNo: emp.address?.houseNo ?? "",
           whatsappNo: emp.address?.whatsappNo ?? "",
-          basicSalary: emp.compensation?.basicSalary ?? "",
-          directAllowance: emp.compensation?.directAllowance ?? "",
-          travellingAllowance: emp.compensation?.travellingAllowance ?? "",
-          esiNo: emp.compensation?.esiNo ?? "",
-          pfNo: emp.compensation?.pfNo ?? "",
-          mediclaimNo: emp.compensation?.mediclaimNo ?? "",
-          otherBenefits: emp.compensation?.otherBenefits ?? "",
-          paymentMode: emp.compensation?.paymentMode ?? "",
-          bankName: emp.compensation?.bankName ?? "",
-          accountNumber: emp.compensation?.accountNumber ?? "",
-          ifscCode: emp.compensation?.ifscCode ?? "",
-          offerLetter: offerDoc?.url ?? "",
-          joiningLetter: joinDoc?.url ?? "",
-          experienceLetter: expDoc?.url ?? "",
         })
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load")
@@ -313,68 +272,6 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
             </div>
           </div>
 
-          {/* Compensation section */}
-          <div className="flex flex-col gap-4 rounded-xl border p-4">
-            <Skeleton className="h-5 w-36" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-16" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-            </div>
-          </div>
-
-          {/* Documents section */}
-          <div className="flex flex-col gap-4 rounded-xl border p-4">
-            <Skeleton className="h-5 w-24" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-9 w-full rounded-lg" />
-              </div>
-            </div>
-          </div>
-
           {/* Actions skeleton */}
           <div className="flex items-center gap-2">
             <Skeleton className="h-8 w-28 rounded-md" />
@@ -468,30 +365,6 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
               address={form.address}
               houseNo={form.houseNo}
               whatsappNo={form.whatsappNo}
-              onChange={setField}
-              errors={fieldErrors}
-            />
-
-            <EmployeeCompensationForm
-              basicSalary={form.basicSalary}
-              directAllowance={form.directAllowance}
-              travellingAllowance={form.travellingAllowance}
-              esiNo={form.esiNo}
-              pfNo={form.pfNo}
-              mediclaimNo={form.mediclaimNo}
-              otherBenefits={form.otherBenefits}
-              paymentMode={form.paymentMode}
-              bankName={form.bankName}
-              accountNumber={form.accountNumber}
-              ifscCode={form.ifscCode}
-              onChange={setField}
-              errors={fieldErrors}
-            />
-
-            <EmployeeDocumentsForm
-              offerLetter={form.offerLetter}
-              joiningLetter={form.joiningLetter}
-              experienceLetter={form.experienceLetter}
               onChange={setField}
               errors={fieldErrors}
             />

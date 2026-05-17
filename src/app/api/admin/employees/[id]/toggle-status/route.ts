@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
-import { createClient } from "@/lib/supabase/server"
+import { requireAdminFromRequest } from "@/lib/auth/rbac"
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const supabase = await createClient()
-  const { data: { user }, error } = await supabase.auth.getUser()
-
-  if (error || !user || user.user_metadata?.role !== "admin") {
+  try {
+    requireAdminFromRequest(request)
+  } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
 

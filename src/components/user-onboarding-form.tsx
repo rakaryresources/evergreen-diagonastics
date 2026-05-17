@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { createClient } from "@/lib/supabase/client"
 
 type Gender = "MALE" | "FEMALE" | "OTHER" | "UNKNOWN"
 
@@ -90,8 +91,17 @@ export function UserOnboardingForm({
       return
     }
 
-    router.push("/user")
+    const data = await res.json()
+  if (data.accessToken && data.refreshToken) {
+    const supabase = createClient()
+    await supabase.auth.setSession({
+      access_token: data.accessToken,
+      refresh_token: data.refreshToken,
+    })
   }
+
+  router.push(data.redirectTo ?? "/user")
+}
 
   return (
     <Card>
