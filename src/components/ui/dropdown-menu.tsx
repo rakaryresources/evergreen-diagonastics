@@ -3,6 +3,7 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 
+import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 type DropdownContextValue = {
@@ -279,6 +280,41 @@ function DropdownMenuShortcut({
   )
 }
 
+function DropdownMenuCheckboxItem({
+  className,
+  checked,
+  onCheckedChange,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  checked?: boolean
+  onCheckedChange?: (checked: boolean) => void
+}) {
+  const { setOpen } = useDropdown()
+
+  return (
+    <div
+      role="menuitemcheckbox"
+      aria-checked={checked}
+      data-slot="dropdown-menu-checkbox-item"
+      className={cn(
+        "relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground",
+        className
+      )}
+      onClick={(e) => {
+        e.stopPropagation()
+        onCheckedChange?.(!checked)
+      }}
+      {...props}
+    >
+      <span className="flex size-4 items-center justify-center rounded-sm border border-primary">
+        {checked && <Check className="size-3.5" />}
+      </span>
+      {children}
+    </div>
+  )
+}
+
 export {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -287,4 +323,5 @@ export {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuCheckboxItem,
 }

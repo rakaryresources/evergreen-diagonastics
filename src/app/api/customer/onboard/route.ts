@@ -2,15 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
 import { ensurePhoneAuthUser, createSupabaseSessionTokens } from "@/lib/auth/session"
-
-function generateCustomerCode() {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-  let code = "CUS"
-  for (let i = 0; i < 7; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return code
-}
+import { generateUniqueCode } from "@/lib/utils/crypto"
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
@@ -44,7 +36,7 @@ export async function POST(request: NextRequest) {
     where: { id: onboardingToken },
   })
 
-  if (!otpSession || otpSession.status !== "VERIFIED") {
+  if (!otpSession || otpSession.status !== "VERIFIED" || otpSession.consumedAt) {
     return NextResponse.json(
       { error: "Invalid or expired onboarding session" },
       { status: 400 },
@@ -96,10 +88,7 @@ export async function POST(request: NextRequest) {
     familyMember = true
   }
 
-  let customerCode = generateCustomerCode()
-  while (await prisma.customer.findUnique({ where: { customerCode } })) {
-    customerCode = generateCustomerCode()
-  }
+  let customerCode = await generateUniqueCode("CUS", (code) => prisma.customer.findUnique({ where: { customerCode: code } }))
 
   const validGenders = ["MALE", "FEMALE", "OTHER", "UNKNOWN"] as const
   const safeGender = validGenders.includes(gender as (typeof validGenders)[number])
@@ -148,10 +137,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!existingFamilyId) {
-      let newFamilyCode = "FAM" + Math.random().toString(36).substring(2, 9).toUpperCase()
-      while (await prisma.family.findUnique({ where: { familyCode: newFamilyCode } })) {
-        newFamilyCode = "FAM" + Math.random().toString(36).substring(2, 9).toUpperCase()
-      }
+      let newFamilyCode = await generateUniqueCode("FAM", (code) => prisma.family.findUnique({ where: { familyCode: code } }))
 
       const familyName = `${lastName} Family`
       const newFamily = await prisma.family.create({

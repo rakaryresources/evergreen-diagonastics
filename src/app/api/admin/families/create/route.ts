@@ -1,15 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
-
-function generateFamilyCode() {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-  let code = "FAM"
-  for (let i = 0; i < 7; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return code
-}
+import { generateUniqueCode } from "@/lib/utils/crypto"
 
 export async function POST(request: NextRequest) {
   let auth
@@ -47,10 +39,10 @@ export async function POST(request: NextRequest) {
     where: { userId: auth.auth.id },
   })
 
-  let familyCode = generateFamilyCode()
-  while (await prisma.family.findUnique({ where: { familyCode } })) {
-    familyCode = generateFamilyCode()
-  }
+  const familyCode = await generateUniqueCode(
+    "FAM",
+    (code) => prisma.family.findUnique({ where: { familyCode: code } }),
+  )
 
   const family = await prisma.family.create({
     data: {

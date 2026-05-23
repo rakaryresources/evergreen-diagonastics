@@ -119,7 +119,10 @@ export async function DELETE(
     return NextResponse.json({ error: "User not found" }, { status: 404 })
   }
 
-  await prisma.customer.delete({ where: { id } })
+  await prisma.customer.update({
+    where: { id },
+    data: { deletedAt: new Date() },
+  })
 
   return NextResponse.json({ success: true })
 }

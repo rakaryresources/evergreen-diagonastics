@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
 import { retryOtp as retryMsg91Otp } from "@/lib/sms"
+import { generateOtp, generateOtpSalt, hashOtp } from "@/lib/otp"
 
 const purposeByAudience = {
   patient: "PATIENT_LOGIN",
@@ -9,7 +10,7 @@ const purposeByAudience = {
 } as const
 
 function isDev() {
-  return process.env.NODE_ENV !== "production"
+  return process.env.NODE_ENV !== "production" && process.env.FORCE_REAL_OTP !== "true"
 }
 
 export async function POST(request: NextRequest) {
@@ -43,19 +44,24 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  if (!isDev()) {
-    if (!otpSession.providerTxnId) {
-      return NextResponse.json(
-        { error: "Invalid OTP session" },
-        { status: 400 },
-      )
-    }
+  let otpSalt: string | undefined
+  let otpHash: string | undefined
 
-    const result = await retryMsg91Otp(otpSession.providerTxnId)
+  if (!isDev()) {
+    console.log("[OTP] 📡 REAL MODE — resending OTP via MSG91")
+
+    const result = await retryMsg91Otp(phone, "text")
 
     if ("error" in result) {
+      console.error("[OTP] ❌ MSG91 retryOtp failed:", result.error)
       return NextResponse.json({ error: result.error }, { status: 502 })
     }
+
+    console.log("[OTP] ✅ MSG91 retryOtp succeeded")
+  } else {
+    console.log("[OTP] 🔧 DEV MODE — skipping MSG91 retry, extending expiry locally")
+    otpSalt = generateOtpSalt()
+    otpHash = hashOtp("123456", otpSalt)
   }
 
   const newExpiresAt = new Date(Date.now() + 5 * 60 * 1000)
@@ -65,6 +71,7 @@ export async function POST(request: NextRequest) {
     data: {
       expiresAt: newExpiresAt,
       attempts: otpSession.attempts,
+      ...(isDev() ? { otpSalt, otpHash } : {}),
     },
   })
 

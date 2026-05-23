@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     where: { id: onboardingToken },
   })
 
-  if (!otpSession || otpSession.status !== "VERIFIED") {
+  if (!otpSession || otpSession.status !== "VERIFIED" || otpSession.consumedAt) {
     return NextResponse.json(
       { error: "Invalid or expired onboarding session" },
       { status: 400 },

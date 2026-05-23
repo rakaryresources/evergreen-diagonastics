@@ -1,17 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
-import { verifyOtp as verifyMsg91Otp } from "@/lib/sms"
 import { ensurePhoneAuthUser, createSupabaseSessionTokens } from "@/lib/auth/session"
+import { isOtpMatch } from "@/lib/otp"
+import { verifyOtp } from "@/lib/sms"
 
 const purposeByAudience = {
   patient: "PATIENT_LOGIN",
   b2b: "B2B_LOGIN",
 } as const
-
-function isDev() {
-  return process.env.NODE_ENV !== "production"
-}
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
@@ -43,18 +40,19 @@ export async function POST(request: NextRequest) {
   }
 
   let verified = false
-
-  if (isDev()) {
-    verified = otpSession.providerTxnId === otp
-  } else {
-    if (!otpSession.providerTxnId) {
-      return NextResponse.json({ error: "Invalid OTP session" }, { status: 400 })
+  if (otpSession.provider === "DEV") {
+    verified = isOtpMatch(otpSession.otpHash, otp, otpSession.otpSalt)
+    if (!verified) {
+      console.log("[OTP] ❌ OTP verification failed locally")
     }
-
-    const result = await verifyMsg91Otp(otpSession.providerTxnId, otp)
-
-    if ("ok" in result) {
+  } else {
+    console.log("[OTP] 📡 REAL MODE — verifying OTP via MSG91")
+    const result = await verifyOtp(phone, otp)
+    if ("ok" in result && result.ok) {
       verified = true
+    } else {
+      const errorMsg = "error" in result ? result.error : "Invalid OTP"
+      console.log("[OTP] ❌ OTP verification failed via MSG91:", errorMsg)
     }
   }
 

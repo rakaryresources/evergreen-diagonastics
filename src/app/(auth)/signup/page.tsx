@@ -14,7 +14,7 @@ export default function SignupPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Link href="/signup/user">
+          <Link href="/signup/patient">
             <Button className="w-full">
               <Stethoscope />
               I&apos;m a Patient
@@ -31,7 +31,7 @@ export default function SignupPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Link href="/signup/b2b">
+          <Link href="/signup/business">
             <Button className="w-full" variant="outline">
               <Building2 />
               I&apos;m a Business

@@ -18,9 +18,8 @@ function hashName(name: string): number {
   return Math.abs(hash)
 }
 
-function getInitials(firstName: string, middleName?: string | null, lastName?: string | null): string {
+function getInitials(firstName: string, lastName?: string | null): string {
   const parts = [firstName]
-  if (middleName) parts.push(middleName)
   if (lastName) parts.push(lastName)
   return parts
     .map((p) => p.charAt(0))
@@ -31,14 +30,13 @@ function getInitials(firstName: string, middleName?: string | null, lastName?: s
 
 type Props = {
   firstName: string
-  middleName?: string | null
   lastName?: string | null
   size?: "sm" | "md" | "lg"
 }
 
-export function EmployeeAvatar({ firstName, middleName, lastName, size = "sm" }: Props) {
-  const initials = getInitials(firstName, middleName, lastName)
-  const name = `${firstName} ${middleName ?? ""} ${lastName ?? ""}`.trim()
+export function EmployeeAvatar({ firstName, lastName, size = "sm" }: Props) {
+  const initials = getInitials(firstName, lastName)
+  const name = `${firstName} ${lastName ?? ""}`.trim()
   const colorIndex = hashName(name) % AVATAR_COLORS.length
   const sizeClass =
     size === "sm" ? "size-8 text-xs" : size === "md" ? "size-10 text-sm" : "size-20 text-2xl"

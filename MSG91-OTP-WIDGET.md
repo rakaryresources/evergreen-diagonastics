@@ -1,116 +1,41 @@
-# MSG91 OTP Widget Endpoint Mechanism
+# MSG91 OTP Integration Notes (Updated)
 
-This note documents the MSG91 widget-based OTP flow and checks it against the current Prisma schema.
+This project no longer uses the MSG91 widget flow.
 
-## Endpoint Flow
+## Current Architecture
 
-### 1. Send OTP
+We use **direct backend OTP APIs** only:
 
-Starts an OTP request for a phone number or email identifier.
+1. `POST /api/auth/otp/request`
+- calls MSG91 `POST /api/v5/otp`
+- creates local `OtpSession` in `PENDING`
 
-```bash
-curl --request POST \
-  --url https://api.msg91.com/api/v5/widget/sendOtp \
-  --header 'authkey: Enter your MSG91 authkey' \
-  --header 'content-type: application/json' \
-  --data '{
-    "widgetId": "your widget id",
-    "identifier": "email@gmail.com or mobile-no"
-  }'
-```
+2. `POST /api/auth/otp/verify`
+- calls MSG91 `POST /api/v5/otp/verify`
+- marks `OtpSession` as `VERIFIED` on success
 
-### 2. Verify OTP
+3. `POST /api/auth/otp/retry`
+- calls MSG91 `POST /api/v5/otp/retry`
+- extends local session expiry
 
-Checks the OTP entered by the user.
+## Why Widget Was Removed
 
-```bash
-curl --request POST \
-  --url https://api.msg91.com/api/v5/widget/verifyOtp \
-  --header 'authkey: Enter your MSG91 authkey' \
-  --header 'content-type: application/json' \
-  --data '{
-    "widgetId": "your widget id",
-    "reqId": "requestId from send OTP response",
-    "otp": "client OTP"
-  }'
-```
+The widget introduced a parallel auth model (client popup + token verification) that conflicted with the app's own OTP session lifecycle.
 
-### 3. Retry OTP
+The direct API flow keeps OTP control in backend routes and keeps frontend logic simple and consistent.
 
-Requests another OTP attempt for the same session.
+## Schema Mapping
 
-```bash
-curl --request POST \
-  --url https://api.msg91.com/api/v5/widget/retryOtp \
-  --header 'authkey: Enter your MSG91 authkey' \
-  --header 'content-type: application/json' \
-  --data '{
-    "widgetId": "your widget id",
-    "reqId": "requestId from send OTP response",
-    "retryChannel": "channel_id (optional)"
-  }'
-```
+`OtpSession` remains valid for this flow:
 
-### 4. Verify Access Token
+- `provider`: `DEV` or `MSG91`
+- `providerTxnId`: request reference from MSG91 (or dev OTP in dev mode)
+- `status`: `PENDING`/`VERIFIED`/`FAILED`/`EXPIRED`
+- `attempts`, `blockedUntil`, `expiresAt`: server-side security controls
 
-Validates the JWT access token returned after OTP verification.
+## Required Env Vars
 
-```bash
-curl --request POST \
-  --url https://api.msg91.com/api/v5/widget/verifyAccessToken \
-  --header 'authkey: Enter your MSG91 authkey' \
-  --header 'content-type: application/json' \
-  --data '{
-    "access-token": "JWT access_token from verify OTP API"
-  }'
-```
-
-## Schema Check
-
-The current schema is aligned with the MSG91 widget flow.
-
-### What maps well
-
-- `OtpSession.provider` already defaults to `MSG91`.
-- `OtpSession.phone` stores the phone number used in the OTP flow.
-- `OtpSession.providerTxnId` can store the MSG91 request id returned from `sendOtp`.
-- `OtpSession.status` covers the session lifecycle.
-- `OtpSession.attempts` and `OtpSession.maxAttempts` support retry and verification limits.
-- `OtpSession.expiresAt` and `OtpSession.verifiedAt` support expiry and verification tracking.
-- `OtpSession.customerId` links OTP activity to a customer when the flow is customer-facing.
-- `OtpPurpose` covers the intended use cases: customer onboarding, patient login, staff login, and B2B login.
-
-### Fields that are not MSG91-specific
-
-These fields are application-level tracking fields rather than MSG91 API requirements:
-
-- `customerId`
-- `attempts`
-- `maxAttempts`
-- `expiresAt`
-- `verifiedAt`
-- `status`
-
-That is normal. MSG91 needs only the request/verification payloads, while the database stores lifecycle state for the application.
-
-### Fields that are not currently stored separately
-
-The schema does not have dedicated columns for every MSG91 widget value, but it does not need them:
-
-- `widgetId` can be handled as a config value or environment setting.
-- `reqId` can be stored in `providerTxnId`.
-- `access-token` can be validated immediately and does not need to be persisted unless you explicitly want audit history.
-- `retryChannel` can remain part of the retry request payload.
-
-## Verdict
-
-The schema looks correct for MSG91 OTP widget integration. It is not too large for the provider flow; it simply includes the extra application state needed to manage OTP sessions safely.
-
-## Recommended Internal Flow
-
-1. Create an `OtpSession` when `sendOtp` succeeds.
-2. Save the MSG91 `reqId` in `providerTxnId`.
-3. Keep `status = PENDING` until OTP verification succeeds.
-4. Update `attempts` on retries or verification attempts.
-5. Set `verifiedAt` and `status = VERIFIED` after successful verification.
-6. Mark the session `FAILED` or `EXPIRED` when appropriate.
+- `MSG91_AUTH_KEY`
+- `MSG91_OTP_TEMPLATE_ID`
+- optional: `MSG91_OTP_LENGTH`, `MSG91_OTP_EXPIRY_MINUTES`
+- optional: `FORCE_REAL_OTP=true` for local testing against real MSG91

@@ -2,14 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
 
-function calculateAge(dob: Date): number {
-  const today = new Date()
-  let age = today.getFullYear() - dob.getFullYear()
-  const m = today.getMonth() - dob.getMonth()
-  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--
-  return age
-}
-
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -65,11 +57,10 @@ export async function PUT(
   const body = await request.json()
   const {
     title, firstName, middleName, lastName, gender, dateOfBirth, bloodGroup,
-    city, address, houseNo, whatsappNo,
+    pincode, city, state, address,
   } = body
 
   const parsedDob = dateOfBirth ? new Date(dateOfBirth) : null
-  const age = parsedDob ? calculateAge(parsedDob) : null
 
   await prisma.$transaction(async (tx) => {
     await tx.employee.update({
@@ -81,7 +72,6 @@ export async function PUT(
         lastName: lastName ?? undefined,
         gender: gender ?? undefined,
         dateOfBirth: parsedDob,
-        age,
         bloodGroup: bloodGroup ?? null,
       },
     })
@@ -90,16 +80,16 @@ export async function PUT(
       where: { employeeId: id },
       create: {
         employeeId: id,
+        pincode: pincode ?? null,
         city: city ?? null,
+        state: state ?? null,
         address: address ?? null,
-        houseNo: houseNo ?? null,
-        whatsappNo: whatsappNo ?? null,
       },
       update: {
+        pincode: pincode ?? null,
         city: city ?? null,
+        state: state ?? null,
         address: address ?? null,
-        houseNo: houseNo ?? null,
-        whatsappNo: whatsappNo ?? null,
       },
     })
   })
@@ -124,9 +114,9 @@ export async function DELETE(
     return NextResponse.json({ error: "Employee not found" }, { status: 404 })
   }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.employeeAddress.deleteMany({ where: { employeeId: id } })
-    await tx.employee.delete({ where: { id } })
+  await prisma.employee.update({
+    where: { id },
+    data: { deletedAt: new Date() },
   })
 
   return NextResponse.json({ success: true })

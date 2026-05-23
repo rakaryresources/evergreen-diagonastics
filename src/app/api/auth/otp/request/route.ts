@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
 import { sendOtp } from "@/lib/sms"
+import { generateOtp, generateOtpSalt, hashOtp } from "@/lib/otp"
 
 const purposeByAudience = {
   patient: "PATIENT_LOGIN",
@@ -13,7 +14,7 @@ function devOtp() {
 }
 
 function isDev() {
-  return process.env.NODE_ENV !== "production"
+  return process.env.NODE_ENV !== "production" && process.env.FORCE_REAL_OTP !== "true"
 }
 
 export async function POST(request: NextRequest) {
@@ -57,38 +58,51 @@ export async function POST(request: NextRequest) {
     data: { status: "EXPIRED" },
   })
 
-  let provider = "DEV"
-  let providerTxnId: string | null = null
+  await expireOtpSessions
 
   if (isDev()) {
-    providerTxnId = devOtp()
-  } else {
-    const result = await sendOtp(phone)
+    const maskedPhone = phone.slice(-4).padStart(phone.length, "*")
+    console.log("[OTP] 🔧 DEV MODE — using hardcoded OTP for", maskedPhone)
+    const providerTxnId = devOtp()
+    const otpSalt = generateOtpSalt()
+    const otpHash = hashOtp(providerTxnId, otpSalt)
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000)
 
-    if ("error" in result) {
-      return NextResponse.json({ error: result.error }, { status: 502 })
-    }
+    await prisma.otpSession.create({
+      data: {
+        phone,
+        purpose,
+        provider: "DEV",
+        otpSalt,
+        otpHash,
+        providerTxnId,
+        expiresAt,
+      },
+    })
 
-    provider = "MSG91"
-    providerTxnId = result.reqId
+    return NextResponse.json({ ok: true, devOtp: devOtp() })
+  }
+
+  console.log("[OTP] 📡 REAL MODE — sending OTP via MSG91 direct API")
+
+  const result = await sendOtp(phone)
+
+  if ("error" in result) {
+    console.error("[OTP] ❌ MSG91 sendOtp failed:", result.error)
+    return NextResponse.json({ error: result.error }, { status: 502 })
   }
 
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000)
-
-  await expireOtpSessions
 
   await prisma.otpSession.create({
     data: {
       phone,
       purpose,
-      provider,
-      providerTxnId,
+      provider: "MSG91",
+      ...(result.reqId ? { providerTxnId: result.reqId.slice(0, 255) } : {}),
       expiresAt,
     },
   })
 
-  return NextResponse.json({
-    ok: true,
-    ...(isDev() ? { devOtp: devOtp() } : {}),
-  })
+  return NextResponse.json({ ok: true })
 }

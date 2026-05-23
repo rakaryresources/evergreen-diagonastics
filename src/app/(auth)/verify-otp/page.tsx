@@ -9,7 +9,7 @@ type VerifyOtpSearchParams = {
 }
 
 function getAudience(audience?: string) {
-  return audience === "b2b" ? "b2b" : "patient"
+  return audience === "business" ? "business" : "patient"
 }
 
 export default async function VerifyOtpPage({

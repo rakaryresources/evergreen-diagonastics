@@ -2,15 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import { prisma } from "@/lib/db"
 import { ensurePhoneAuthUser, createSupabaseSessionTokens } from "@/lib/auth/session"
-
-function generateBusinessCode() {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-  let code = "BIZ"
-  for (let i = 0; i < 7; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return code
-}
+import { generateUniqueCode } from "@/lib/utils/crypto"
 
 const validBusinessTypes = ["CORPORATE", "INSURANCE", "HOSPITAL", "CLINIC", "LAB", "OTHER"] as const
 
@@ -49,7 +41,7 @@ export async function POST(request: NextRequest) {
     where: { id: onboardingToken },
   })
 
-  if (!otpSession || otpSession.status !== "VERIFIED") {
+  if (!otpSession || otpSession.status !== "VERIFIED" || otpSession.consumedAt) {
     return NextResponse.json(
       { error: "Invalid or expired onboarding session" },
       { status: 400 },
@@ -75,10 +67,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  let businessCode = generateBusinessCode()
-  while (await prisma.business.findUnique({ where: { businessCode } })) {
-    businessCode = generateBusinessCode()
-  }
+  const businessCode = await generateUniqueCode("BIZ", (code) => prisma.business.findUnique({ where: { businessCode: code } }))
 
   const safeType = validBusinessTypes.includes(type as (typeof validBusinessTypes)[number])
     ? (type as (typeof validBusinessTypes)[number])

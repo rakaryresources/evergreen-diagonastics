@@ -1,38 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
 import { prisma } from "@/lib/db"
+import { supabaseAdmin } from "@/lib/supabase/admin"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
+import { generatePassword, generateUniqueCode } from "@/lib/utils/crypto"
 
 type FamilyRole = "HEAD" | "SPOUSE" | "CHILD" | "PARENT" | "GUARDIAN" | "OTHER"
 
 const VALID_ROLES: FamilyRole[] = ["HEAD", "SPOUSE", "CHILD", "PARENT", "GUARDIAN", "OTHER"]
-
-function generatePassword(): string {
-  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%"
-  let password = ""
-  for (let i = 0; i < 12; i++) {
-    password += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return password
-}
-
-function generateCustomerCode() {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-  let code = "CUS"
-  for (let i = 0; i < 7; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return code
-}
-
-function generateFamilyCode() {
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-  let code = "FAM"
-  for (let i = 0; i < 7; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return code
-}
 
 export async function POST(request: NextRequest) {
   let auth
@@ -75,8 +49,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "A user with this email already exists" }, { status: 409 })
   }
 
-  const employeeRecord = await prisma.employee.findFirst({
-    where: { userId: auth.auth.id, deletedAt: null },
+  const employeeRecord = await prisma.admin.findFirst({
+    where: { userId: auth.auth.id },
   })
 
   let resolvedAddress = {
@@ -111,11 +85,6 @@ export async function POST(request: NextRequest) {
 
   const password = generatePassword()
 
-  const supabaseAdmin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  )
-
   const { data: authData, error: createError } = await supabaseAdmin.auth.admin.createUser({
     email,
     password,
@@ -137,10 +106,10 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  let customerCode = generateCustomerCode()
-  while (await prisma.customer.findUnique({ where: { customerCode } })) {
-    customerCode = generateCustomerCode()
-  }
+  const customerCode = await generateUniqueCode(
+    "CUS",
+    (code) => prisma.customer.findUnique({ where: { customerCode: code } }),
+  )
 
   const validGenders = ["MALE", "FEMALE", "OTHER", "UNKNOWN"] as const
   const safeGender = validGenders.includes(gender as (typeof validGenders)[number])
@@ -169,7 +138,7 @@ export async function POST(request: NextRequest) {
       },
     })
   } catch (dbError: any) {
-    await supabaseAdmin.auth.admin.deleteUser(authData.user.id)
+    try { await supabaseAdmin.auth.admin.deleteUser(authData.user.id) } catch {}
     if (dbError?.code === "P2003") {
       return NextResponse.json(
         { error: "Database constraint error: " + (dbError.meta?.constraint ?? dbError.message) },
@@ -203,10 +172,10 @@ export async function POST(request: NextRequest) {
       }
 
       if (!existingFamilyId) {
-        let newFamilyCode = generateFamilyCode()
-        while (await prisma.family.findUnique({ where: { familyCode: newFamilyCode } })) {
-          newFamilyCode = generateFamilyCode()
-        }
+        const newFamilyCode = await generateUniqueCode(
+          "FAM",
+          (code) => prisma.family.findUnique({ where: { familyCode: code } }),
+        )
 
         const familyNameStr = `${existingCustomers[0].lastName} Family`
         const newFamily = await prisma.family.create({

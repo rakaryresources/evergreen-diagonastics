@@ -44,7 +44,7 @@ type Props = {
 
 export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusToggling = false, mode = "employee" }: Props) {
   const [, startTransition] = useTransition()
-  const hasAddress = employee.address && (employee.address.city || employee.address.address || employee.address.houseNo || employee.address.whatsappNo)
+  const hasAddress = employee.address && (employee.address.city || employee.address.address || employee.address.pincode)
   const displayAge = employee.age ?? calculateAgeFromDob(employee.dateOfBirth)
 
   const handleToggleStatus = () => {
@@ -68,7 +68,6 @@ export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusTog
             <div className="rounded-full border-4 border-background bg-background">
               <EmployeeAvatar
                 firstName={employee.firstName}
-                middleName={employee.middleName}
                 lastName={employee.lastName}
                 size="lg"
               />
@@ -167,10 +166,10 @@ export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusTog
         <CardContent>
           {hasAddress ? (
             <div className="flex flex-col">
+              <Row label="Pincode">{employee.address?.pincode}</Row>
               <Row label="City">{employee.address?.city}</Row>
-              <Row label="House No">{employee.address?.houseNo}</Row>
+              <Row label="State">{employee.address?.state}</Row>
               <Row label="Address">{employee.address?.address}</Row>
-              <Row label="WhatsApp">{employee.address?.whatsappNo}</Row>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">No address added yet.</p>

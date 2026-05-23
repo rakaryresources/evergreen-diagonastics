@@ -107,7 +107,7 @@ export function DuplicatePhonesList() {
                 <Link2 className="size-4" />
               </div>
               <div>
-                <h3 className="text-sm font-medium font-mono">{group.phone}</h3>
+                <h3 className="text-sm font-medium">{group.phone}</h3>
                 <p className="text-xs text-muted-foreground">
                   {group.count} customer{group.count !== 1 ? "s" : ""} registered
                 </p>

@@ -103,14 +103,6 @@ const userNav: NavItem[] = [
   { title: "Invoices", href: "/user/invoices", icon: Receipt },
 ]
 
-const roleLabels: Record<string, string> = {
-  super_admin: "Super Admin",
-  admin: "Administrator",
-  employee: "Employee",
-  b2b: "Business Partner",
-  customer: "Patient",
-}
-
 function NavMenu({ items }: { items: NavItem[] }) {
   const pathname = usePathname()
 
@@ -233,21 +225,19 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 pt-3 pb-2">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-            <Stethoscope className="size-4" />
-          </div>
-          <div className="flex flex-col gap-0.5 leading-none group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-semibold">Evergreen</span>
-            <span className="text-xs text-sidebar-foreground/60">
-              {userRole ? (roleLabels[userRole] ?? userRole) : "Dashboard"}
+        <div className="flex items-center justify-between px-3 pt-3 pb-2">
+          <div className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10">
+              <img src="/logo.webp" alt="Evergreen" className="h-5 w-5" />
+            </div>
+            <span className="text-sm font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
+              Evergreen
             </span>
           </div>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
             <NavMenu items={navItems} />
           </SidebarGroupContent>

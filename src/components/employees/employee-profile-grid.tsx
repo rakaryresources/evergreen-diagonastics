@@ -27,7 +27,6 @@ function ProfileCard({ employee }: { employee: EmployeeSummary }) {
       <div className="flex items-start gap-4">
         <EmployeeAvatar
           firstName={employee.firstName}
-          middleName={employee.middleName}
           lastName={employee.lastName}
           size="md"
         />

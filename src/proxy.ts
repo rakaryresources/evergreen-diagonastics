@@ -153,6 +153,10 @@ export async function proxy(request: NextRequest) {
   const role = (user.app_metadata?.role as string) ?? null
 
   const requestHeaders = new Headers(request.headers)
+  requestHeaders.delete("x-auth-user-id")
+  requestHeaders.delete("x-auth-user-email")
+  requestHeaders.delete("x-auth-user-role")
+  requestHeaders.delete("x-auth-user-name")
   setAuthHeaders(requestHeaders, user, role ?? "")
   response = NextResponse.next({ request: { headers: requestHeaders } })
 

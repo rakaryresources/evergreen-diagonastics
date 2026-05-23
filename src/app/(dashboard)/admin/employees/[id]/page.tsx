@@ -27,7 +27,7 @@ import type { EmployeeFull } from "@/lib/types/types"
 const EMPTY_FORM = {
   title: "", firstName: "", middleName: "", lastName: "", gender: "UNKNOWN" as const,
   dateOfBirth: "", bloodGroup: "",
-  city: "", address: "", houseNo: "", whatsappNo: "",
+  pincode: "", city: "", state: "", address: "",
 }
 
 export default function EmployeeDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -75,9 +75,9 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
       dateOfBirth: emp.dateOfBirth ? emp.dateOfBirth.slice(0, 10) : "",
       bloodGroup: emp.bloodGroup ?? "",
       city: emp.address?.city ?? "",
+      state: emp.address?.state ?? "",
       address: emp.address?.address ?? "",
-      houseNo: emp.address?.houseNo ?? "",
-      whatsappNo: emp.address?.whatsappNo ?? "",
+      pincode: emp.address?.pincode ?? "",
     })
     setFieldErrors({})
     setMode("view")
@@ -104,9 +104,9 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
           dateOfBirth: emp.dateOfBirth ? emp.dateOfBirth.slice(0, 10) : "",
           bloodGroup: emp.bloodGroup ?? "",
           city: emp.address?.city ?? "",
+          state: emp.address?.state ?? "",
           address: emp.address?.address ?? "",
-          houseNo: emp.address?.houseNo ?? "",
-          whatsappNo: emp.address?.whatsappNo ?? "",
+          pincode: emp.address?.pincode ?? "",
         })
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load")
@@ -296,7 +296,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   }
 
   const statusVariant = employee.status === "ACTIVE" ? "default" : employee.status === "SUSPENDED" ? "secondary" : "outline"
-  const displayAge = employee.age ?? calculateAgeFromDob(employee.dateOfBirth)
+  const displayAge = calculateAgeFromDob(employee.dateOfBirth)
 
   return (
     <div className="flex flex-col gap-6">
@@ -353,6 +353,8 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
               firstName={form.firstName}
               middleName={form.middleName}
               lastName={form.lastName}
+              email={employee.email ?? ""}
+              phone={employee.phone ?? ""}
               gender={form.gender}
               dateOfBirth={form.dateOfBirth}
               bloodGroup={form.bloodGroup}
@@ -361,10 +363,10 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
             />
 
             <EmployeeAddressForm
+              pincode={form.pincode}
               city={form.city}
+              state={form.state}
               address={form.address}
-              houseNo={form.houseNo}
-              whatsappNo={form.whatsappNo}
               onChange={setField}
               errors={fieldErrors}
             />
@@ -414,7 +416,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
                 </AlertDescription>
               </Alert>
               <p className="text-sm text-muted-foreground">
-                Copy this password now — it won&apos;t be shown again.
+                Copy this password now, it won&apos;t be shown again.
               </p>
               <Button onClick={() => setResetDialogOpen(false)} className="ml-auto w-fit">
                 Done

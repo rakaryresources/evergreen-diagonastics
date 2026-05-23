@@ -31,7 +31,7 @@ enum EmployeeStatus {
   TERMINATED
 }
 
-enum CustomerStatus {
+enum PatientStatus {
   ACTIVE
   SUSPENDED
 }
@@ -46,10 +46,10 @@ enum FamilyRole {
 }
 
 enum OtpPurpose {
-  CUSTOMER_ONBOARDING
+  PATIENT_ONBOARDING
   PATIENT_LOGIN
   EMPLOYEE_LOGIN
-  B2B_LOGIN
+  BUSINESS_LOGIN
 }
 
 enum OtpStatus {
@@ -63,8 +63,8 @@ enum Role {
   SUPER_ADMIN
   ADMIN
   EMPLOYEE
-  B2B
-  CUSTOMER
+  BUSINESS
+  PATIENT
 }
 
 enum AuthMethod {
@@ -80,7 +80,9 @@ model OtpSession {
   purpose       OtpPurpose
   provider      String     @default("MSG91")
   providerTxnId String?
-  customerId    String?
+  otpSalt       String?
+  otpHash       String?
+  patientId     String?
   attempts      Int        @default(0)
   maxAttempts   Int        @default(3)
   expiresAt     DateTime
@@ -94,10 +96,10 @@ model OtpSession {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
-  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  patient Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
 
   @@index([phone, purpose, status])
-  @@index([customerId])
+  @@index([patientId])
   @@index([expiresAt])
 }
 
@@ -130,7 +132,6 @@ model Employee {
   lastName          String?
   gender            Gender         @default(UNKNOWN)
   dateOfBirth       DateTime?
-  age               Int?
   bloodGroup        String?
   phone             String         @unique
   email             String?        @unique
@@ -147,11 +148,11 @@ model Employee {
 
   approvedBy          Admin?                   @relation("AdminApprovedEmployees", fields: [approvedByAdminId], references: [id], onDelete: SetNull)
   branch              Branch?                  @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  registeredCustomers Customer[]               @relation("CustomerRegisteredBy")
+  registeredPatients  Patient[]                @relation("PatientRegisteredBy")
   createdFamilies     Family[]                 @relation("FamilyCreatedBy")
   createdBusinesses   Business[]               @relation("BusinessCreatedBy")
   addedFamilyMembers  FamilyMember[]
-  customerLinks       CustomerBusinessLink[]
+  patientLinks        PatientBusinessLink[]
 
   @@index([userId])
   @@index([branchId])
@@ -172,9 +173,9 @@ model EmployeeAddress {
 
 // ============ OPERATIONAL ENTITIES ============
 
-model Customer {
+model Patient {
   id             String    @id @default(cuid())
-  customerCode   String    @unique
+  patientCode    String    @unique
   firstName      String
   middleName     String?
   lastName       String
@@ -189,14 +190,14 @@ model Customer {
   postalCode     String?
   registeredById String?
   userId         String?
-  status         CustomerStatus @default(ACTIVE)
+  status         PatientStatus @default(ACTIVE)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   deletedAt      DateTime?
 
   familyMembers FamilyMember[]
-  registeredBy  Employee?                @relation("CustomerRegisteredBy", fields: [registeredById], references: [id], onDelete: SetNull)
-  businesses    CustomerBusinessLink[]
+  registeredBy  Employee?                @relation("PatientRegisteredBy", fields: [registeredById], references: [id], onDelete: SetNull)
+  businesses    PatientBusinessLink[]
   otpSessions   OtpSession[]
 
   @@index([phone])
@@ -227,7 +228,7 @@ model Business {
   deletedAt         DateTime?
 
   createdBy Employee?                @relation("BusinessCreatedBy", fields: [createdByEmployeeId], references: [id], onDelete: SetNull)
-  customers CustomerBusinessLink[]
+  patients  PatientBusinessLink[]
 
   @@index([name])
   @@index([contactPhone])
@@ -259,20 +260,20 @@ model Branch {
 
 // ============ RELATIONSHIP TABLES ============
 
-model CustomerBusinessLink {
+model PatientBusinessLink {
   id         String   @id @default(cuid())
-  customerId String
+  patientId  String
   businessId String
   linkedById String?
   notes      String?
   createdAt  DateTime @default(now())
 
-  customer Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  patient  Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
   business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
   linkedBy Employee? @relation(fields: [linkedById], references: [id], onDelete: SetNull)
 
-  @@unique([customerId, businessId])
-  @@index([customerId])
+  @@unique([patientId, businessId])
+  @@index([patientId])
   @@index([businessId])
 }
 
@@ -293,19 +294,19 @@ model Family {
 model FamilyMember {
   id             String     @id @default(cuid())
   familyId       String
-  customerId     String
+  patientId      String
   role           FamilyRole @default(OTHER)
   addedByEmployeeId String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   family   Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  patient  Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
   addedBy  Employee?   @relation(fields: [addedByEmployeeId], references: [id], onDelete: SetNull)
 
-  @@unique([familyId, customerId])
+  @@unique([familyId, patientId])
   @@index([familyId])
-  @@index([customerId])
+  @@index([patientId])
 }
 
 // ============ GOVERNANCE ============

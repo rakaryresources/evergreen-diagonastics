@@ -22,10 +22,10 @@ const EMPTY_FORM = {
   title: "",
   dateOfBirth: "",
   bloodGroup: "",
+  pincode: "",
   city: "",
+  state: "",
   address: "",
-  houseNo: "",
-  whatsappNo: "",
 }
 
 export default function NewEmployeePage() {
@@ -174,6 +174,8 @@ export default function NewEmployeePage() {
             firstName={form.firstName}
             middleName={form.middleName}
             lastName={form.lastName}
+            email={form.email}
+            phone={form.phone}
             gender={form.gender}
             dateOfBirth={form.dateOfBirth}
             bloodGroup={form.bloodGroup}
@@ -182,10 +184,10 @@ export default function NewEmployeePage() {
           />
 
           <EmployeeAddressForm
+            pincode={form.pincode}
             city={form.city}
+            state={form.state}
             address={form.address}
-            houseNo={form.houseNo}
-            whatsappNo={form.whatsappNo}
             onChange={setField}
             errors={fieldErrors}
           />

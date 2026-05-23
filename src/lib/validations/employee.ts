@@ -1,7 +1,8 @@
 import { z } from "zod"
 
 const phoneRegex = /^[6-9]\d{9}$/
-const bloodGroupRegex = /^(A|B|AB|O)[+-]$/
+
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const
 
 export const employeeCreateSchema = z.object({
   firstName: z
@@ -40,21 +41,17 @@ export const employeeCreateSchema = z.object({
       },
       "Date of birth must be a valid date in the past",
     ),
-  bloodGroup: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .refine((val) => !val || bloodGroupRegex.test(val), "Blood group must be a valid group like A+, B-, O+, etc."),
+  bloodGroup: z.enum([...BLOOD_GROUPS, ""]).optional().or(z.literal("")),
 
-  city: z.string().max(100, "City must be under 100 characters").optional().or(z.literal("")),
-  address: z.string().max(200, "Address must be under 200 characters").optional().or(z.literal("")),
-  houseNo: z.string().max(30, "House number must be under 30 characters").optional().or(z.literal("")),
-  whatsappNo: z
+  pincode: z
     .string()
     .optional()
     .or(z.literal(""))
-    .refine((val) => !val || /^\d{10}$/.test(val), "WhatsApp must be a valid 10-digit number"),
-})
+    .refine((val) => !val || /^\d{6}$/.test(val), "Pincode must be a valid 6-digit number"),
+  city: z.string().max(100, "City must be under 100 characters").optional().or(z.literal("")),
+  state: z.string().max(100, "State must be under 100 characters").optional().or(z.literal("")),
+  address: z.string().max(200, "Address must be under 200 characters").optional().or(z.literal("")),
+  })
 
 export const employeeUpdateSchema = z.object({
   title: z.string().max(20, "Title must be under 20 characters").optional().or(z.literal("")),
@@ -86,20 +83,16 @@ export const employeeUpdateSchema = z.object({
       },
       "Date of birth must be a valid date in the past",
     ),
-  bloodGroup: z
-    .string()
-    .optional()
-    .or(z.literal(""))
-    .refine((val) => !val || bloodGroupRegex.test(val), "Blood group must be a valid group like A+, B-, O+, etc."),
+  bloodGroup: z.enum([...BLOOD_GROUPS, ""]).optional().or(z.literal("")),
 
-  city: z.string().max(100, "City must be under 100 characters").optional().or(z.literal("")),
-  address: z.string().max(200, "Address must be under 200 characters").optional().or(z.literal("")),
-  houseNo: z.string().max(30, "House number must be under 30 characters").optional().or(z.literal("")),
-  whatsappNo: z
+  pincode: z
     .string()
     .optional()
     .or(z.literal(""))
-    .refine((val) => !val || /^\d{10}$/.test(val), "WhatsApp must be a valid 10-digit number"),
+    .refine((val) => !val || /^\d{6}$/.test(val), "Pincode must be a valid 6-digit number"),
+  city: z.string().max(100, "City must be under 100 characters").optional().or(z.literal("")),
+  state: z.string().max(100, "State must be under 100 characters").optional().or(z.literal("")),
+  address: z.string().max(200, "Address must be under 200 characters").optional().or(z.literal("")),
 })
 
 export type EmployeeCreateInput = z.infer<typeof employeeCreateSchema>

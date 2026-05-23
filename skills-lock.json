@@ -70,6 +70,12 @@
       "sourceType": "github",
       "computedHash": "063a0e6448123cd359ad0044cc46b0e490cc7964d45ef4bb9fd842bd2ffbca67"
     },
+    "handoff": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "skillPath": "skills/productivity/handoff/SKILL.md",
+      "computedHash": "1a78d774f8a59db5daa6e65e20a6596872fa8cde769f9a6e3a09b678dd5ae8cc"
+    },
     "human-architect-mindset": {
       "source": "bencium/bencium-marketplace",
       "sourceType": "github",
@@ -95,6 +101,12 @@
       "source": "bencium/bencium-marketplace",
       "sourceType": "github",
       "computedHash": "e0027fbb08b5b8f7698851c5dccf21998539bd65ae85e1c870dca585cbe34289"
+    },
+    "requesting-code-review": {
+      "source": "obra/superpowers",
+      "sourceType": "github",
+      "skillPath": "skills/requesting-code-review/SKILL.md",
+      "computedHash": "874f3786b05007a8b4a60452a4cd89b9917c645d34b6b1e40ea05037d12f0e67"
     },
     "shadcn": {
       "source": "shadcn/ui",
@@ -135,6 +147,12 @@
       "source": "bencium/bencium-marketplace",
       "sourceType": "github",
       "computedHash": "760d97d508ce9d6e7606bef03451134ec74a6cf6aa67bcf23ef17d7e8de1840f"
+    },
+    "web-typography": {
+      "source": "wondelai/skills",
+      "sourceType": "github",
+      "skillPath": "web-typography/SKILL.md",
+      "computedHash": "f611f6e756bc592d2b9f5fb118c6335758a056454fd0f5c477633d94da036264"
     }
   }
 }

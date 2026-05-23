@@ -27,7 +27,7 @@ export default function ErrorPage({
             problem persists.
           </p>
           {error.digest && (
-            <p className="text-xs text-muted-foreground/50 font-mono">
+            <p className="text-xs text-muted-foreground/50">
               Error ID: {error.digest}
             </p>
           )}
