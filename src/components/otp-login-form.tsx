@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -20,8 +20,9 @@ import {
   InputOTPSeparator,
 } from "@/components/ui/input-otp"
 import { createClient } from "@/lib/supabase/client"
+import { PatientOnboardingForm } from "@/components/patient-onboarding-form"
 
-type OtpAudience = "patient" | "b2b"
+type OtpAudience = "patient" | "business"
 
 const USE_WIDGET = true
 
@@ -30,17 +31,16 @@ export function OtpLoginForm({
   className,
   initialPhone = "",
   initialStep = "phone",
-  extraParams,
 }: {
   audience: OtpAudience
   className?: string
   initialPhone?: string
   initialStep?: "phone" | "otp"
-  extraParams?: Record<string, string>
 }) {
   const [phone, setPhone] = useState(initialPhone)
   const [otp, setOtp] = useState("")
-  const [step, setStep] = useState<"phone" | "otp">(initialStep)
+  const [step, setStep] = useState<"phone" | "otp" | "onboarding">(initialStep)
+  const [onboardingToken, setOnboardingToken] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [resending, setResending] = useState(false)
@@ -177,25 +177,30 @@ export function OtpLoginForm({
           }
 
           if (verifyData.needsOnboarding) {
-            const onboardingPath = isPatient ? "/onboarding/user" : "/onboarding/b2b"
-            const extraQuery = extraParams
-              ? "&" + new URLSearchParams(extraParams).toString()
-              : ""
-            window.location.href = `${onboardingPath}?token=${encodeURIComponent(
-              verifyData.onboardingToken,
-            )}&phone=${encodeURIComponent(phoneVal)}${extraQuery}`
+            setOnboardingToken(verifyData.onboardingToken)
+            setStep("onboarding")
             return
           }
 
-          window.location.href = verifyData.redirectTo ?? (isPatient ? "/user" : "/b2b")
+          window.location.href = verifyData.redirectTo ?? (isPatient ? "/patient" : "/business")
         } catch (err: any) {
           setLoading(false)
           setError(err?.message ?? "An error occurred during verification.")
         }
       },
       failure: (error: any) => {
-        console.error("[MSG91 Widget] failure response:", error)
+        console.warn("[MSG91 Widget] failure response:", error)
         setWidgetLoading(false)
+
+        const isCancellation = !error || (typeof error === "object" && Object.keys(error).length === 0)
+
+        if (isCancellation) {
+          setError("Verification was cancelled. Please try again.")
+          setStep("phone")
+          setOtp("")
+          return
+        }
+
         const errMsg = typeof error === "string" ? error : error?.message || "OTP verification failed."
         if (errMsg.toLowerCase().includes("network-error") || errMsg.toLowerCase().includes("network_error")) {
           setError(
@@ -307,23 +312,42 @@ export function OtpLoginForm({
     }
 
     if (data.needsOnboarding) {
-      const onboardingPath = isPatient ? "/onboarding/user" : "/onboarding/b2b"
-      const extraQuery = extraParams
-        ? "&" + new URLSearchParams(extraParams).toString()
-        : ""
-      window.location.href = `${onboardingPath}?token=${encodeURIComponent(
-        data.onboardingToken,
-      )}&phone=${encodeURIComponent(phone)}${extraQuery}`
+      setOnboardingToken(data.onboardingToken)
+      setStep("onboarding")
       return
     }
 
-    window.location.href = data.redirectTo ?? (isPatient ? "/user" : "/b2b")
+    window.location.href = data.redirectTo ?? (isPatient ? "/patient" : "/business")
   }
 
   function handleBack() {
     setStep("phone")
     setOtp("")
     setError(null)
+  }
+
+  if (step === "onboarding" && onboardingToken) {
+    if (!isPatient) {
+      return (
+        <div className={cn("flex flex-col gap-6", className)}>
+          <Card className="overflow-hidden p-0">
+            <CardContent className="p-6 md:p-8">
+              <div className="flex flex-col items-center gap-2 text-center">
+                <h1 className="text-2xl font-bold">Account not set up</h1>
+                <p className="text-balance text-muted-foreground">
+                  Your business account hasn&apos;t been set up yet. Please contact your administrator to get access.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )
+    }
+    return (
+      <div className={cn("flex flex-col gap-6", className)}>
+        <PatientOnboardingForm onboardingToken={onboardingToken} phone={phone} />
+      </div>
+    )
   }
 
   return (
@@ -444,7 +468,7 @@ export function OtpLoginForm({
           </form>
           <div className="relative hidden bg-muted md:block">
             <img
-              src="/placeholder.svg"
+              src="/login-bg.svg"
               alt="Evergreen"
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />

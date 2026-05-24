@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { ExternalLink, Mail, Phone, Calendar } from "lucide-react"
+import { ExternalLink, Mail, Phone, Calendar } from "@/components/ui/icons"
 
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -78,7 +78,7 @@ function ProfileSkeleton() {
   return (
     <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-sm">
       <div className="flex items-start gap-4">
-        <Skeleton className="size-10 rounded-full" />
+        <Skeleton className="h-10 w-10 rounded-full" />
         <div className="min-w-0 flex-1 space-y-2">
           <Skeleton className="h-4 w-32" />
           <Skeleton className="h-4 w-16" />

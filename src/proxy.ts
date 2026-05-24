@@ -9,18 +9,13 @@ const PUBLIC_PATHS = [
   "/login",
   "/login/admin",
   "/login/employee",
-  "/login/staff",
-  "/login/user",
-  "/login/b2b",
+  "/login/patient",
+  "/login/business",
   "/signup",
-  "/signup/user",
-  "/signup/b2b",
+  "/signup/patient",
   "/verify-otp",
   "/onboarding",
-  "/onboarding/user",
-  "/onboarding/b2b",
-  "/staff/login",
-  "/staff/register",
+  "/onboarding/patient",
   "/employee/login",
   "/employee/register",
 ]
@@ -29,15 +24,15 @@ const ROLE_ROUTE_PREFIXES: Record<string, string[]> = {
   super_admin: ["/admin"],
   admin: ["/admin"],
   employee: ["/employee"],
-  b2b: ["/b2b"],
-  customer: ["/user"],
+  business: ["/business"],
+  patient: ["/patient"],
 }
 
 const PUBLIC_API_PREFIXES = [
   "/api/auth",
   "/api/webhooks",
-  "/api/customer/onboard",
-  "/api/business/onboard",
+  "/api/patient/onboard",
+  
   "/api/admin/bootstrap",
 ]
 
@@ -45,8 +40,8 @@ const API_ROLE_PREFIXES: Record<string, string[]> = {
   super_admin: ["/api/admin"],
   admin: ["/api/admin"],
   employee: ["/api/employee"],
-  b2b: [],
-  customer: [],
+  business: [],
+  patient: [],
 }
 
 function isPublic(path: string) {
@@ -70,10 +65,10 @@ function getDefaultRedirect(role: string | null) {
       return "/admin"
     case "employee":
       return "/employee"
-    case "b2b":
-      return "/b2b"
-    case "customer":
-      return "/user"
+    case "business":
+      return "/business"
+    case "patient":
+      return "/patient"
     default:
       return "/login"
   }

@@ -1,4 +1,3 @@
-import { Suspense } from "react"
 import { EmployeeProfileGrid } from "@/components/employees/employee-profile-grid"
 
 export default function EmployeesProfilePage() {
@@ -10,9 +9,7 @@ export default function EmployeesProfilePage() {
           Browse employee profiles in a card layout.
         </p>
       </div>
-      <Suspense fallback={<div className="text-sm text-muted-foreground">Loading profiles...</div>}>
-        <EmployeeProfileGrid />
-      </Suspense>
+      <EmployeeProfileGrid />
     </div>
   )
 }

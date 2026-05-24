@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { Search, Bell, Settings, Globe, CheckCircle2, ChevronRight, BarChart3, TrendingUp, Layers, Compass, Mail, Calendar, MessageSquare, ListTodo, ChevronDown } from "lucide-react"
+import { Search, Bell, Settings, Globe, CheckCircle2, ChevronRight, BarChart3, TrendingUp, Layers, Compass, Mail, Calendar, MessageSquare, ListTodo, ChevronDown } from "@/components/ui/icons"
 
 export function DashboardMockup() {
   return (

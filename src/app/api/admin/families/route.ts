@@ -24,11 +24,11 @@ export async function GET(request: Request) {
           select: {
             id: true,
             role: true,
-            customerId: true,
-            customer: {
+            patientId: true,
+            patient: {
               select: {
                 id: true,
-                customerCode: true,
+                patientCode: true,
                 firstName: true,
                 middleName: true,
                 lastName: true,

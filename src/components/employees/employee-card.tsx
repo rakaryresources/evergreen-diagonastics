@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ExternalLink, ShieldAlert, ShieldCheck } from "lucide-react"
+import { ExternalLink, ShieldAlert, ShieldCheck } from "@/components/ui/icons"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"

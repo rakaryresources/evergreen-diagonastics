@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
 import { generatePassword } from "@/lib/utils/crypto"
 import { calculateAgeFromDob } from "@/lib/utils/age"
+import { checkEmailConflict, formatEmailConflictError } from "@/lib/auth/email-conflict"
 
 export async function POST(request: NextRequest) {
   let auth
@@ -18,7 +19,11 @@ export async function POST(request: NextRequest) {
   })
 
   if (!adminRecord) {
-    return NextResponse.json({ error: "Admin profile not found" }, { status: 404 })
+    console.error("[admin/employees/create] Admin profile not found for userId:", auth.auth.id)
+    return NextResponse.json(
+      { error: "Admin profile not found. Please run bootstrap or ensure your admin account is properly linked." },
+      { status: 404 },
+    )
   }
 
   const body = await request.json()
@@ -33,9 +38,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "An employee with this phone already exists" }, { status: 409 })
   }
 
-  const existingEmail = await prisma.employee.findUnique({ where: { email } })
-  if (existingEmail) {
-    return NextResponse.json({ error: "An employee with this email already exists" }, { status: 409 })
+  const emailCheck = await checkEmailConflict(email, { excludeRole: "employee" })
+  if (emailCheck.conflict) {
+    return NextResponse.json(
+      { error: formatEmailConflictError(emailCheck.entityType) },
+      { status: 409 },
+    )
   }
 
   const password = generatePassword()
@@ -55,14 +63,22 @@ export async function POST(request: NextRequest) {
   })
 
   if (createError || !authData.user) {
+    const message = createError?.message ?? "Failed to create auth user"
+    const normalized = message.toLowerCase()
+    if (normalized.includes("already been registered") || normalized.includes("already registered")) {
+      return NextResponse.json(
+        { error: formatEmailConflictError("employee") },
+        { status: 409 },
+      )
+    }
+
     return NextResponse.json(
-      { error: createError?.message ?? "Failed to create auth user" },
+      { error: message },
       { status: 500 },
     )
   }
 
   const parsedDob = dateOfBirth ? new Date(dateOfBirth) : null
-  const age = parsedDob ? calculateAgeFromDob(parsedDob) : null
 
   try {
     const employee = await prisma.$transaction(async (tx) => {
@@ -76,7 +92,7 @@ export async function POST(request: NextRequest) {
           gender: gender || "UNKNOWN",
           title: title || null,
           dateOfBirth: parsedDob,
-          age,
+          age: calculateAgeFromDob(parsedDob),
           bloodGroup: bloodGroup || null,
           userId: authData.user.id,
           status: "ACTIVE",

@@ -1,11 +1,10 @@
 import { useState, useTransition } from "react"
-import { Pencil, Phone, Mail, Droplets, Calendar, User } from "lucide-react"
+import { Pencil, Phone, Mail, Droplets, Calendar, User } from "@/components/ui/icons"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
-import { calculateAgeFromDob } from "@/lib/utils/age"
 import { EmployeeAvatar } from "./employee-avatar"
 import type { EmployeeFull } from "../../lib/types/types"
 
@@ -45,7 +44,7 @@ type Props = {
 export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusToggling = false, mode = "employee" }: Props) {
   const [, startTransition] = useTransition()
   const hasAddress = employee.address && (employee.address.city || employee.address.address || employee.address.pincode)
-  const displayAge = employee.age ?? calculateAgeFromDob(employee.dateOfBirth)
+  const displayAge = employee.age
 
   const handleToggleStatus = () => {
     startTransition(() => {

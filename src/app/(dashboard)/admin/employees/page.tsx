@@ -1,4 +1,3 @@
-import { Suspense } from "react"
 import { EmployeeList } from "@/components/employees/employee-list"
 
 export default function EmployeesPage() {
@@ -10,9 +9,7 @@ export default function EmployeesPage() {
           Add, activate, or suspend employee accounts.
         </p>
       </div>
-      <Suspense fallback={<div className="text-sm text-muted-foreground">Loading employees...</div>}>
-        <EmployeeList />
-      </Suspense>
+      <EmployeeList />
     </div>
   )
 }

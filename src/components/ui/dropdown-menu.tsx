@@ -3,7 +3,7 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 
-import { Check } from "lucide-react"
+import { Check } from "@/components/ui/icons"
 import { cn } from "@/lib/utils"
 
 type DropdownContextValue = {

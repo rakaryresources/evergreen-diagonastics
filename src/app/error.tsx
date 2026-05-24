@@ -3,6 +3,12 @@
 import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
 
+function isThirdPartyError(error: Error) {
+  const msg = error.message ?? ""
+  const stack = error.stack ?? ""
+  return /hcaptcha|msg91|verify\.msg91|recaptcha|googleapis\.com\/recaptcha/i.test(msg + stack)
+}
+
 export default function ErrorPage({
   error,
   reset,
@@ -11,8 +17,14 @@ export default function ErrorPage({
   reset: () => void
 }) {
   useEffect(() => {
-    console.error(error)
+    if (!isThirdPartyError(error)) {
+      console.error(error)
+    }
   }, [error])
+
+  if (isThirdPartyError(error)) {
+    return null
+  }
 
   return (
     <div className="flex min-h-svh items-center justify-center p-6">

@@ -42,7 +42,7 @@ export function HeroSection() {
 
             {/* Subtext Description */}
             <p className="text-white/75 text-md max-w-[56ch] mt-6 mb-9 leading-[1.7]">
-              Book tests, deliver real-time lab reports, and manage billing across clinics, staff, and B2B partners in one secure system.
+              Book tests, deliver real-time lab reports, and manage billing across clinics, staff, and business partners in one secure system.
             </p>
 
             {/* Email Input Field & Glow Button inside a unified pill container */}

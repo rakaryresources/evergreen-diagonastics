@@ -6,7 +6,7 @@ import { generateOtp, generateOtpSalt, hashOtp } from "@/lib/otp"
 
 const purposeByAudience = {
   patient: "PATIENT_LOGIN",
-  b2b: "B2B_LOGIN",
+  business: "BUSINESS_LOGIN",
 } as const
 
 function devOtp() {
@@ -20,7 +20,7 @@ function isDev() {
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
   const phone = typeof body?.phone === "string" ? body.phone.trim() : ""
-  const audience = body?.audience === "b2b" ? "b2b" : "patient"
+  const audience = body?.audience === "business" ? "business" : "patient"
 
   if (!phone) {
     return NextResponse.json({ error: "Phone number is required" }, { status: 400 })

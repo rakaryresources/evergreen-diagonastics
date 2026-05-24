@@ -2,6 +2,7 @@ import { PrismaPg } from "@prisma/adapter-pg"
 import { Pool } from "pg"
 import { PrismaClient } from "../generated/prisma/client"
 import { createClient as createSupabaseAdmin } from "@supabase/supabase-js"
+import { PREFIX_ADMIN } from "../src/lib/id-generator"
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -22,18 +23,36 @@ async function seedAdmin() {
     process.exit(1)
   }
 
-  const existing = await prisma.admin.findFirst({
-    where: { email: adminEmail },
-  })
-  if (existing) {
-    console.log("[seed] Admin already exists:", existing.email)
-    process.exit(0)
-  }
-
   const supabaseAdmin = createSupabaseAdmin(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
   )
+
+  const existing = await prisma.admin.findFirst({
+    where: { email: adminEmail },
+  })
+  if (existing) {
+    console.log("[seed] Admin exists in Prisma:", existing.email)
+
+    const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers()
+    const existingUser = existingUsers?.users?.find((u) => u.email === adminEmail)
+
+    if (!existingUser) {
+      console.error("[seed] Supabase auth user missing for admin")
+      process.exit(1)
+    }
+
+    await supabaseAdmin.auth.admin.updateUserById(existingUser.id, {
+      password: adminPassword,
+      app_metadata: {
+        role: "super_admin",
+        authMethod: "EMAIL_PASSWORD",
+      },
+    })
+
+    console.log("[seed] Supabase auth user synced for admin")
+    process.exit(0)
+  }
 
   const { data: authData, error: createError } = await supabaseAdmin.auth.admin.createUser({
     email: adminEmail,
@@ -62,7 +81,7 @@ async function seedAdmin() {
 
         await prisma.admin.create({
           data: {
-            adminCode: "ADMIN-001",
+            adminCode: `${PREFIX_ADMIN}001`,
             firstName: "Admin",
             lastName: "User",
             phone: "0000000000",
@@ -82,7 +101,7 @@ async function seedAdmin() {
 
   await prisma.admin.create({
     data: {
-      adminCode: "ADMIN-001",
+      adminCode: `${PREFIX_ADMIN}001`,
       firstName: "Admin",
       lastName: "User",
       phone: "0000000000",

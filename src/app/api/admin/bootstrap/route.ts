@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient as createSupabaseAdmin } from "@supabase/supabase-js"
 import { prisma } from "@/lib/db"
+import { PREFIX_ADMIN } from "@/lib/id-generator"
 
 export async function POST(request: NextRequest) {
   const bootstrapKey = request.headers.get("x-bootstrap-key")
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest) {
 
   const admin = await prisma.admin.create({
     data: {
-      adminCode: "ADMIN-001",
+      adminCode: `${PREFIX_ADMIN}001`,
       firstName: "Admin",
       lastName: "User",
       phone: "0000000000",

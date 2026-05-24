@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
-import { generateUniqueCode } from "@/lib/utils/crypto"
+import { generateUniqueCode, PREFIX_FAMILY } from "@/lib/id-generator"
 
 export async function POST(request: NextRequest) {
   let auth
@@ -23,13 +23,13 @@ export async function POST(request: NextRequest) {
   }
 
   for (const member of members) {
-    if (!member.customerId || typeof member.customerId !== "string") {
-      return NextResponse.json({ error: "Each member must have a customerId" }, { status: 400 })
+    if (!member.patientId || typeof member.patientId !== "string") {
+      return NextResponse.json({ error: "Each member must have a patientId" }, { status: 400 })
     }
-    const customer = await prisma.customer.findUnique({ where: { id: member.customerId } })
-    if (!customer) {
+    const patient = await prisma.patient.findUnique({ where: { id: member.patientId } })
+    if (!patient) {
       return NextResponse.json(
-        { error: `Customer ${member.customerId} not found` },
+        { error: `Patient ${member.patientId} not found` },
         { status: 404 },
       )
     }
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   })
 
   const familyCode = await generateUniqueCode(
-    "FAM",
+    PREFIX_FAMILY,
     (code) => prisma.family.findUnique({ where: { familyCode: code } }),
   )
 
@@ -52,11 +52,11 @@ export async function POST(request: NextRequest) {
     },
   })
 
-  for (const member of members as Array<{ customerId: string; role: string }>) {
+  for (const member of members as Array<{ patientId: string; role: string }>) {
     await prisma.familyMember.create({
       data: {
         familyId: family.id,
-        customerId: member.customerId,
+        patientId: member.patientId,
         role: (member.role ?? "OTHER") as "HEAD" | "SPOUSE" | "CHILD" | "PARENT" | "GUARDIAN" | "OTHER",
       },
     })
@@ -69,11 +69,11 @@ export async function POST(request: NextRequest) {
         select: {
           id: true,
           role: true,
-          customerId: true,
-          customer: {
+          patientId: true,
+          patient: {
             select: {
               id: true,
-              customerCode: true,
+              patientCode: true,
               firstName: true,
               middleName: true,
               lastName: true,

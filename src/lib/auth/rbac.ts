@@ -2,7 +2,7 @@ import { headers } from "next/headers"
 import { prisma } from "@/lib/db"
 import type { AuthUser } from "./get-user"
 
-export type AppRole = "super_admin" | "admin" | "employee" | "b2b" | "customer"
+export type AppRole = "super_admin" | "admin" | "employee" | "business" | "patient"
 
 export function getRole(user: { app_metadata?: Record<string, unknown> } | null): AppRole | null {
   const role = user?.app_metadata?.role as string | undefined
@@ -10,8 +10,8 @@ export function getRole(user: { app_metadata?: Record<string, unknown> } | null)
     role === "super_admin" ||
     role === "admin" ||
     role === "employee" ||
-    role === "b2b" ||
-    role === "customer"
+    role === "business" ||
+    role === "patient"
   ) {
     return role
   }
@@ -80,11 +80,11 @@ export async function resolveProfile(userId: string) {
   const employee = await prisma.employee.findFirst({ where: { userId } })
   if (employee) return { type: "employee" as const, profile: employee }
 
-  const customer = await prisma.customer.findFirst({ where: { userId } })
-  if (customer) return { type: "customer" as const, profile: customer }
+  const patient = await prisma.patient.findFirst({ where: { userId } })
+  if (patient) return { type: "patient" as const, profile: patient }
 
   const business = await prisma.business.findFirst({ where: { userId } })
-  if (business) return { type: "b2b" as const, profile: business }
+  if (business) return { type: "business" as const, profile: business }
 
   return null
 }

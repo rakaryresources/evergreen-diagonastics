@@ -43,7 +43,20 @@ export function EmployeeAddressForm({ pincode, city, state, address, onChange, e
     setPincodeLoading(true)
     setPincodeError(null)
     try {
-      const res = await fetch(`https://api.postalpincode.in/pincode/${trimmed}`)
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 8000)
+      const res = await fetch(`/api/admin/pincode?pincode=${encodeURIComponent(trimmed)}`, {
+        signal: controller.signal,
+      })
+      clearTimeout(timeoutId)
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`)
+      }
+      const contentType = res.headers.get("content-type")
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error(`Unexpected response type: ${contentType}`)
+      }
       const data = await res.json()
       if (data?.[0]?.Status === "Success" && data[0].PostOffice?.length > 0) {
         const offices: PostOffice[] = data[0].PostOffice
@@ -59,12 +72,22 @@ export function EmployeeAddressForm({ pincode, city, state, address, onChange, e
           onChange("city", autoCity)
           onChange("address", `${autoCity}, ${autoState}, ${trimmed}`)
         }
+      } else if (data?.[0]?.Status === "Error") {
+        setPincodeOptions([])
+        setPincodeError(data[0].Message || "No areas found for this pincode")
       } else {
         setPincodeOptions([])
         setPincodeError("No areas found for this pincode")
       }
-    } catch {
-      setPincodeError("Failed to fetch pincode data")
+    } catch (err) {
+      console.error("[pincode fetch error]", err)
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setPincodeError("Pincode lookup timed out. Please check your connection and try again.")
+      } else if (err instanceof TypeError) {
+        setPincodeError("Network error. Please check your internet connection.")
+      } else {
+        setPincodeError(err instanceof Error ? err.message : "Failed to fetch pincode data")
+      }
     } finally {
       setPincodeLoading(false)
     }

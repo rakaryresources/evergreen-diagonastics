@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
 
   const onboardingToken =
     typeof body?.onboardingToken === "string" ? body.onboardingToken.trim() : ""
-  const audience = body?.audience === "b2b" ? "b2b" : "patient"
+  const audience = body?.audience === "business" ? "business" : "patient"
 
   if (!onboardingToken) {
     return NextResponse.json({ error: "Missing onboarding token" }, { status: 400 })
@@ -32,24 +32,24 @@ export async function POST(request: NextRequest) {
 
   try {
     let profileId: string
-    let role: "customer" | "b2b"
+    let role: "patient" | "business"
     let existingUserId: string | null = null
 
     if (audience === "patient") {
-      const customer = await prisma.customer.findFirst({ where: { phone } })
-      if (!customer) {
+      const patient = await prisma.patient.findFirst({ where: { phone } })
+      if (!patient) {
         return NextResponse.json(
-          { error: "Customer profile not found. Please complete onboarding first." },
+          { error: "Patient profile not found. Please complete onboarding first." },
           { status: 404 },
         )
       }
-      profileId = customer.id
-      role = "customer"
-      existingUserId = customer.userId ?? null
+      profileId = patient.id
+      role = "patient"
+      existingUserId = patient.userId ?? null
 
       if (!existingUserId) {
-        await prisma.customer.update({
-          where: { id: customer.id },
+        await prisma.patient.update({
+          where: { id: patient.id },
           data: { userId: "" },
         })
       }
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
         )
       }
       profileId = business.id
-      role = "b2b"
+      role = "business"
       existingUserId = business.userId ?? null
 
       if (!existingUserId) {
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     })
 
     if (audience === "patient") {
-      await prisma.customer.update({
+      await prisma.patient.update({
         where: { id: profileId },
         data: { userId: authUserId },
       })

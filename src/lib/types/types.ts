@@ -40,9 +40,9 @@ export type Credentials = {
 
 export type StatusFilter = "ALL" | "ACTIVE" | "SUSPENDED"
 
-export type UserSummary = {
+export type PatientSummary = {
   id: string
-  customerCode: string
+  patientCode: string
   firstName: string
   middleName: string | null
   lastName: string
@@ -52,14 +52,15 @@ export type UserSummary = {
   createdAt: string
 }
 
-export type UserFull = {
+export type PatientFull = {
   id: string
-  customerCode: string
+  patientCode: string
   firstName: string
   middleName: string | null
   lastName: string
   gender: string
   dateOfBirth: string | null
+  age: number | null
   phone: string
   email: string | null
   status: string
@@ -80,7 +81,7 @@ export type UserFull = {
   }>
 }
 
-export type UserStatusFilter = "ALL" | "ACTIVE" | "SUSPENDED"
+export type PatientStatusFilter = "ALL" | "ACTIVE" | "SUSPENDED"
 
 export type FamilyWithMembers = {
   id: string
@@ -92,10 +93,10 @@ export type FamilyWithMembers = {
   members: Array<{
     id: string
     role: string
-    customerId: string
-    customer: {
+    patientId: string
+    patient: {
       id: string
-      customerCode: string
+      patientCode: string
       firstName: string
       middleName: string | null
       lastName: string
@@ -109,9 +110,9 @@ export type FamilyWithMembers = {
 export type DuplicatePhoneGroup = {
   phone: string
   count: number
-  customers: Array<{
+  patients: Array<{
     id: string
-    customerCode: string
+    patientCode: string
     firstName: string
     middleName: string | null
     lastName: string
@@ -128,9 +129,9 @@ export type DuplicatePhoneGroup = {
 
 export type FamilyRole = "HEAD" | "SPOUSE" | "CHILD" | "PARENT" | "GUARDIAN" | "OTHER"
 
-export type PhoneCheckExistingCustomer = {
+export type PhoneCheckExistingPatient = {
   id: string
-  customerCode: string
+  patientCode: string
   firstName: string
   middleName: string | null
   lastName: string
@@ -152,9 +153,45 @@ export type PhoneCheckResult = {
   phone: string
   exists: boolean
   count: number
-  customers: PhoneCheckExistingCustomer[]
+  patients: PhoneCheckExistingPatient[]
   hasFamily: boolean
   familyId: string | null
   familyCode: string | null
   familyDisplayName: string | null
+}
+
+export type BusinessType = "CORPORATE" | "INSURANCE" | "HOSPITAL" | "CLINIC" | "LAB" | "OTHER"
+
+export type BusinessStatusFilter = "ALL" | "ACTIVE" | "INACTIVE"
+
+export type BusinessSummary = {
+  id: string
+  businessCode: string
+  name: string
+  type: BusinessType
+  contactPersonName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
+  isActive: boolean
+  createdAt: string
+}
+
+export type BusinessFull = {
+  id: string
+  businessCode: string
+  name: string
+  type: BusinessType
+  gstNumber: string | null
+  contactPersonName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
+  billingAddress1: string | null
+  billingAddress2: string | null
+  city: string | null
+  state: string | null
+  postalCode: string | null
+  creditLimit: string | null
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
 }

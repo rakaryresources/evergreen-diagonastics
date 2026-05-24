@@ -16,7 +16,7 @@ export async function ensurePhoneAuthUser({
   existingUserId,
 }: {
   phone: string
-  role: "customer" | "b2b"
+  role: "patient" | "business"
   profileId: string
   existingUserId?: string | null
 }) {

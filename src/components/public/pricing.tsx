@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Check } from "lucide-react"
+import { Check } from "@/components/ui/icons"
 
 export function Pricing() {
   const [billingType, setBillingType] = useState<"individual" | "enterprise">("individual")
@@ -54,7 +54,7 @@ export function Pricing() {
           "Create customized patient portals",
           "High-performance processing dashboard",
           "750 premium WhatsApp alerts",
-          "Priority customer support"
+          "Priority patient support"
         ],
         ctaText: "Try Evergreen",
         ctaHref: "#"

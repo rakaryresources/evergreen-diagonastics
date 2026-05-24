@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import Link from "next/link"
-import { Menu, X, ChevronDown, Activity, ChevronRight, Lock } from "lucide-react"
+import { Menu, X, ChevronDown, Activity, ChevronRight, Lock } from "@/components/ui/icons"
 import { cn } from "@/lib/utils"
 
 export function Header() {
@@ -10,9 +10,9 @@ export function Header() {
   const [loginDropdownOpen, setLoginDropdownOpen] = useState(false)
 
   const loginLinks = [
-    { name: "User Login", href: "/login/user", desc: "Access patient dashboard" },
-    { name: "Employee Login", href: "/login/employee", desc: "Staff and staff entry" },
-    { name: "B2B Login", href: "/login/b2b", desc: "Corporate client portal" },
+    { name: "Patient Login", href: "/login/patient", desc: "Access patient dashboard" },
+    { name: "Employee Login", href: "/login/employee", desc: "Staff portal access" },
+    { name: "Business Login", href: "/login/business", desc: "Corporate client portal" },
     { name: "Admin Login", href: "/login/admin", desc: "Administrative controls" },
   ]
 

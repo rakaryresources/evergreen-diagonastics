@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ThirdPartyErrorSuppression } from "@/components/third-party-error-suppression";
 
 const brockmann = localFont({
   src: [
@@ -41,6 +42,7 @@ export default async function RootLayout({
     <html lang="en" className={cn(brockmann.variable)} suppressHydrationWarning>
       <body className={cn(brockmann.className)}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <ThirdPartyErrorSuppression />
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster />
         </ThemeProvider>

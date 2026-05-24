@@ -9,16 +9,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
 
-  const duplicatePhones = await prisma.customer.groupBy({
+  const duplicatePhones = await prisma.patient.groupBy({
     by: ["phone"],
     where: { deletedAt: null, phone: { not: "" } },
     having: { phone: { _count: { gt: 1 } } },
     orderBy: { _count: { phone: "desc" } },
   })
 
-  type CustomerRow = {
+  type PatientRow = {
     id: string
-    customerCode: string
+    patientCode: string
     firstName: string
     middleName: string | null
     lastName: string
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   const duplicateGroups: Array<{
     phone: string
     count: number
-    customers: CustomerRow[]
+    patients: PatientRow[]
     hasFamily: boolean
     familyId: string | null
     familyCode: string | null
@@ -39,11 +39,11 @@ export async function GET(request: Request) {
   }> = []
 
   for (const { phone } of duplicatePhones) {
-    const customers = await prisma.customer.findMany({
+    const patients = await prisma.patient.findMany({
       where: { deletedAt: null, phone },
       select: {
         id: true,
-        customerCode: true,
+        patientCode: true,
         firstName: true,
         middleName: true,
         lastName: true,
@@ -55,12 +55,12 @@ export async function GET(request: Request) {
       orderBy: { createdAt: "desc" },
     })
 
-    if (customers.length < 2) continue
+    if (patients.length < 2) continue
 
-    const customerIds = customers.map((c) => c.id)
+    const patientIds = patients.map((p) => p.id)
 
     const familyLinks = await prisma.familyMember.findMany({
-      where: { customerId: { in: customerIds } },
+      where: { patientId: { in: patientIds } },
       select: { familyId: true },
     })
 
@@ -84,8 +84,8 @@ export async function GET(request: Request) {
 
     duplicateGroups.push({
       phone,
-      count: customers.length,
-      customers,
+      count: patients.length,
+      patients,
       hasFamily: familyIds.length > 0,
       familyId,
       familyCode,

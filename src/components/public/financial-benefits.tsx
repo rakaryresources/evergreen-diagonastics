@@ -1,21 +1,21 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight } from "@/components/ui/icons"
 
 export function FinancialBenefits() {
   const benefits = [
     {
       stat: "<1%",
       title: "Processing Fees",
-      desc: "By utilizing cost-effective network solutions, you pay a fraction of the usual fees when customers opt for your branded payment option.",
+      desc: "By utilizing cost-effective network solutions, you pay a fraction of the usual fees when patients opt for your branded payment option.",
       linkText: "Learn how we reduce fees",
       href: "#"
     },
     {
       stat: "+25%",
-      title: "Customer Lifetime Value",
-      desc: "Branded payments drive larger transaction amounts and encourage repeat visits, leading to an impressive 25% boost in customer lifetime value.",
+      title: "Patient Lifetime Value",
+      desc: "Branded payments drive larger transaction amounts and encourage repeat visits, leading to an impressive 25% boost in patient lifetime value.",
       linkText: "Learn how we increase LTV",
       href: "#"
     },

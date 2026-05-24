@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Save, Copy } from "lucide-react"
+import { ArrowLeft, Save, Copy, Check, Mail, KeyRound } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -45,11 +45,22 @@ export default function NewEmployeePage() {
     })
   }
 
-  function handleCopy(field: "email" | "password") {
-    if (!credentials) return
-    navigator.clipboard.writeText(credentials[field])
-    toast.success(`${field === "email" ? "Email" : "Password"} copied to clipboard`)
-  }
+  const [copiedField, setCopiedField] = useState<"email" | "password" | null>(null)
+
+  const handleCopy = useCallback(
+    async (field: "email" | "password") => {
+      if (!credentials) return
+      try {
+        await navigator.clipboard.writeText(credentials[field])
+        setCopiedField(field)
+        toast.success(`${field === "email" ? "Email" : "Password"} copied to clipboard`)
+        setTimeout(() => setCopiedField((prev) => (prev === field ? null : prev)), 2000)
+      } catch {
+        toast.error("Failed to copy to clipboard")
+      }
+    },
+    [credentials]
+  )
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault()
@@ -105,9 +116,11 @@ export default function NewEmployeePage() {
 
           <div className="flex flex-col gap-3">
             <Alert>
+              <Mail className="size-4 text-muted-foreground" />
               <AlertDescription className="flex items-center justify-between gap-2">
-                <div>
-                  <strong>Email:</strong> {credentials.email}
+                <div className="min-w-0">
+                  <span className="text-muted-foreground font-medium">Email</span>
+                  <p className="text-foreground truncate font-mono text-sm">{credentials.email}</p>
                 </div>
                 <Button
                   variant="ghost"
@@ -115,14 +128,20 @@ export default function NewEmployeePage() {
                   onClick={() => handleCopy("email")}
                   aria-label="Copy email"
                 >
-                  <Copy className="size-3.5" />
+                  {copiedField === "email" ? (
+                    <Check className="size-3.5 text-green-600" />
+                  ) : (
+                    <Copy className="size-3.5" />
+                  )}
                 </Button>
               </AlertDescription>
             </Alert>
             <Alert>
+              <KeyRound className="size-4 text-muted-foreground" />
               <AlertDescription className="flex items-center justify-between gap-2">
-                <div>
-                  <strong>Password:</strong> {credentials.password}
+                <div className="min-w-0">
+                  <span className="text-muted-foreground font-medium">Password</span>
+                  <p className="text-foreground truncate font-mono text-sm">{credentials.password}</p>
                 </div>
                 <Button
                   variant="ghost"
@@ -130,7 +149,11 @@ export default function NewEmployeePage() {
                   onClick={() => handleCopy("password")}
                   aria-label="Copy password"
                 >
-                  <Copy className="size-3.5" />
+                  {copiedField === "password" ? (
+                    <Check className="size-3.5 text-green-600" />
+                  ) : (
+                    <Copy className="size-3.5" />
+                  )}
                 </Button>
               </AlertDescription>
             </Alert>

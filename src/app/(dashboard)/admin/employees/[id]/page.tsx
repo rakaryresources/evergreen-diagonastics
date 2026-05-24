@@ -2,7 +2,7 @@
 
 import { useState, useEffect, use } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowLeft, Copy, KeyRound, Save, X } from "lucide-react"
+import { ArrowLeft, KeyRound, Save, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -10,18 +10,11 @@ import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { CredentialsDialog } from "@/components/credentials-dialog"
 import { EmployeePersonalForm } from "@/components/employees/employee-personal-form"
 import { EmployeeAddressForm } from "@/components/employees/employee-address-form"
 import { EmployeeDetailView } from "@/components/employees/employee-detail-view"
 import { employeeUpdateSchema, formatZodErrors, scrollToFirstError } from "@/lib/validations/employee"
-import { calculateAgeFromDob } from "@/lib/utils/age"
 import type { EmployeeFull } from "@/lib/types/types"
 
 const EMPTY_FORM = {
@@ -173,12 +166,6 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
     }
   }
 
-  function handleCopyPassword() {
-    if (!newCredentials) return
-    navigator.clipboard.writeText(newCredentials.password)
-    toast.success("Password copied to clipboard")
-  }
-
   async function handleToggleStatus() {
     if (!employee) return
     setStatusToggling(true)
@@ -203,7 +190,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         {/* Header skeleton */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Skeleton className="size-9 rounded-md" />
+            <Skeleton className="h-9 w-9 rounded-md" />
             <div className="flex flex-col gap-2">
               <Skeleton className="h-6 w-56" />
               <Skeleton className="h-4 w-40" />
@@ -296,7 +283,6 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   }
 
   const statusVariant = employee.status === "ACTIVE" ? "default" : employee.status === "SUSPENDED" ? "secondary" : "outline"
-  const displayAge = calculateAgeFromDob(employee.dateOfBirth)
 
   return (
     <div className="flex flex-col gap-6">
@@ -385,46 +371,17 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         </form>
       )}
 
-      <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Password Reset</DialogTitle>
-            <DialogDescription>
-              Share these new credentials with the employee.
-            </DialogDescription>
-          </DialogHeader>
-          {newCredentials && (
-            <div className="flex flex-col gap-3">
-              <Alert>
-                <AlertDescription>
-                  <strong>Email:</strong> {newCredentials.email}
-                </AlertDescription>
-              </Alert>
-              <Alert>
-                <AlertDescription className="flex items-center justify-between gap-2">
-                  <span>
-                    <strong>Password:</strong> {newCredentials.password}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={handleCopyPassword}
-                    aria-label="Copy password"
-                  >
-                    <Copy className="size-3.5" />
-                  </Button>
-                </AlertDescription>
-              </Alert>
-              <p className="text-sm text-muted-foreground">
-                Copy this password now, it won&apos;t be shown again.
-              </p>
-              <Button onClick={() => setResetDialogOpen(false)} className="ml-auto w-fit">
-                Done
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {newCredentials && (
+        <CredentialsDialog
+          open={resetDialogOpen}
+          onOpenChange={setResetDialogOpen}
+          title="Password Reset"
+          description="Share these new credentials with the employee."
+          email={newCredentials.email}
+          password={newCredentials.password}
+          warningText="Copy this password now, it won't be shown again."
+        />
+      )}
     </div>
   )
 }

@@ -83,7 +83,7 @@ export function DuplicatePhonesList() {
   if (duplicates.length === 0) {
     return (
       <div className="text-sm text-muted-foreground py-8 text-center">
-        No customers found with duplicate phone numbers. All customers have unique phone numbers, or families have already been created for all duplicates.
+        No patients found with duplicate phone numbers. All patients have unique phone numbers, or families have already been created for all duplicates.
       </div>
     )
   }
@@ -109,7 +109,7 @@ export function DuplicatePhonesList() {
               <div>
                 <h3 className="text-sm font-medium">{group.phone}</h3>
                 <p className="text-xs text-muted-foreground">
-                  {group.count} customer{group.count !== 1 ? "s" : ""} registered
+                  {group.count} patient{group.count !== 1 ? "s" : ""} registered
                 </p>
               </div>
             </div>
@@ -140,25 +140,25 @@ export function DuplicatePhonesList() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {group.customers.map((customer) => (
-                <TableRow key={customer.id}>
+              {group.patients.map((patient) => (
+                <TableRow key={patient.id}>
                   <TableCell className="font-medium">
-                    {customer.firstName}
-                    {customer.middleName ? ` ${customer.middleName}` : ""} {customer.lastName}
+                    {patient.firstName}
+                    {patient.middleName ? ` ${patient.middleName}` : ""} {patient.lastName}
                   </TableCell>
                   <TableCell className="text-muted-foreground text-xs">
-                    {customer.customerCode}
+                    {patient.patientCode}
                   </TableCell>
                   <TableCell className="text-primary text-sm">
-                    {customer.email ?? "—"}
+                    {patient.email ?? "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={customer.status === "ACTIVE" ? "default" : "destructive"}>
-                      {customer.status}
+                    <Badge variant={patient.status === "ACTIVE" ? "default" : "destructive"}>
+                      {patient.status}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {new Date(customer.createdAt).toLocaleDateString("en-IN", {
+                    {new Date(patient.createdAt).toLocaleDateString("en-IN", {
                       year: "numeric", month: "short", day: "numeric",
                     })}
                   </TableCell>
@@ -167,7 +167,7 @@ export function DuplicatePhonesList() {
                       variant="ghost"
                       size="icon-sm"
                       className="cursor-pointer"
-                      onClick={() => router.push(`/admin/users/${customer.id}`)}
+                      onClick={() => router.push(`/admin/patients/${patient.id}`)}
                     >
                       View
                     </Button>
@@ -184,12 +184,12 @@ export function DuplicatePhonesList() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         onCreated={handleCreated}
-        initialMembers={selectedGroup?.customers.map((c) => ({
-          customerId: c.id,
+        initialMembers={selectedGroup?.patients.map((c) => ({
+          patientId: c.id,
           role: "OTHER",
-          customer: {
+          patient: {
             id: c.id,
-            customerCode: c.customerCode,
+            patientCode: c.patientCode,
             firstName: c.firstName,
             middleName: c.middleName,
             lastName: c.lastName,
@@ -200,7 +200,7 @@ export function DuplicatePhonesList() {
         })) ?? []}
         defaultName={selectedGroup
           ? (() => {
-              const lastNames = [...new Set(selectedGroup.customers.map((c) => c.lastName))]
+              const lastNames = [...new Set(selectedGroup.patients.map((c) => c.lastName))]
               return lastNames.length === 1 ? `${lastNames[0]} Family` : "Family"
             })()
           : ""}

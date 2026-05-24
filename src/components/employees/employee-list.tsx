@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Plus, RefreshCw, Trash2, Pencil, Eye } from "lucide-react"
+import { Plus, RefreshCw, Trash2, Pencil, Eye } from "@/components/ui/icons"
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -372,7 +372,7 @@ export function EmployeeList() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-10"><Skeleton className="size-4" /></TableHead>
+                  <TableHead className="w-10"><Skeleton className="h-4 w-4" /></TableHead>
                   <TableHead><Skeleton className="h-4 w-16" /></TableHead>
                   <TableHead><Skeleton className="h-4 w-16" /></TableHead>
                   <TableHead><Skeleton className="h-4 w-16" /></TableHead>
@@ -384,10 +384,10 @@ export function EmployeeList() {
               <TableBody>
                 {Array.from({ length: LIMIT }).map((_, i) => (
                   <TableRow key={i}>
-                    <TableCell><Skeleton className="size-4" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-4" /></TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <Skeleton className="size-8 rounded-full" />
+                        <Skeleton className="h-8 w-8 rounded-full" />
                         <Skeleton className="h-4 w-24" />
                       </div>
                     </TableCell>

@@ -21,7 +21,7 @@ function StatItem({ value, label }: StatItemProps) {
 export function StatsSection() {
   const stats = [
     { value: "5M+", label: "Tasks Completed" },
-    { value: "97%", label: "Customer Satisfaction" },
+    { value: "97%", label: "Patient Satisfaction" },
     { value: "300+", label: "Active Teams" },
     { value: "200M+", label: "Hours of Project" },
   ]

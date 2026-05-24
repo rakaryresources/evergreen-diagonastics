@@ -7,14 +7,14 @@ import { verifyOtp } from "@/lib/sms"
 
 const purposeByAudience = {
   patient: "PATIENT_LOGIN",
-  b2b: "B2B_LOGIN",
+  business: "BUSINESS_LOGIN",
 } as const
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null)
   const phone = typeof body?.phone === "string" ? body.phone.trim() : ""
   const otp = typeof body?.otp === "string" ? body.otp.trim() : ""
-  const audience = body?.audience === "b2b" ? "b2b" : "patient"
+  const audience = body?.audience === "business" ? "business" : "patient"
 
   if (!phone || !otp) {
     return NextResponse.json(
@@ -91,13 +91,13 @@ export async function POST(request: NextRequest) {
   let existingId: string | null = null
 
   if (audience === "patient") {
-    const customer = await prisma.customer.findFirst({ where: { phone } })
-    if (customer) {
+    const patient = await prisma.patient.findFirst({ where: { phone } })
+    if (patient) {
       await prisma.otpSession.update({
         where: { id: otpSession.id },
-        data: { customerId: customer.id },
+        data: { patientId: patient.id },
       })
-      existingId = customer.id
+      existingId = patient.id
     } else {
       needsOnboarding = true
     }
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
 
   if (!needsOnboarding && existingId) {
     try {
-      const role = audience === "patient" ? "customer" : "b2b"
+      const role = audience === "patient" ? "patient" : "business"
       const { authUserId, email, password } = await ensurePhoneAuthUser({
         phone,
         role,
@@ -120,7 +120,7 @@ export async function POST(request: NextRequest) {
       })
 
       if (audience === "patient") {
-        await prisma.customer.update({
+        await prisma.patient.update({
           where: { id: existingId },
           data: { userId: authUserId },
         })
@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         ok: true,
         needsOnboarding: false,
-        redirectTo: audience === "patient" ? "/user" : "/b2b",
+        redirectTo: audience === "patient" ? "/patient" : "/business",
         ...tokens,
       })
     } catch (err: any) {

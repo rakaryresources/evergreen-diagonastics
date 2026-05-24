@@ -5,7 +5,6 @@ import { OtpLoginForm } from "@/components/otp-login-form"
 type VerifyOtpSearchParams = {
   audience?: string
   phone?: string
-  businessName?: string
 }
 
 function getAudience(audience?: string) {
@@ -27,11 +26,6 @@ export default async function VerifyOtpPage({
             audience={getAudience(params.audience)}
             initialPhone={params.phone ?? ""}
             initialStep={params.phone ? "otp" : "phone"}
-            extraParams={
-              params.businessName
-                ? { businessName: params.businessName }
-                : undefined
-            }
           />
         </Suspense>
       </div>

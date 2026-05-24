@@ -11,7 +11,7 @@ import {
   Settings,
   Sun,
   Bell,
-} from "lucide-react"
+} from "@/components/ui/icons"
 
 import { cn } from "@/lib/utils"
 import { createClient } from "@/lib/supabase/client"
@@ -55,7 +55,16 @@ export function DashboardNavbar({
   async function handleSignOut() {
     const supabase = createClient()
     await supabase.auth.signOut()
-    router.push(`/login/${user.role === "admin" ? "admin" : "employee"}`)
+    const loginPath = user.role === "super_admin" || user.role === "admin"
+      ? "/login/admin"
+      : user.role === "employee"
+        ? "/login/employee"
+        : user.role === "patient"
+          ? "/login/patient"
+          : user.role === "business"
+            ? "/login/business"
+            : "/login"
+    router.push(loginPath)
   }
 
   return (

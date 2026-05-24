@@ -21,7 +21,8 @@ import {
   List,
   Contact,
   Heart,
-} from "lucide-react"
+  Building2,
+} from "@/components/ui/icons"
 
 import {
   Sidebar,
@@ -68,13 +69,21 @@ const adminNav: NavItem[] = [
     ],
   },
   {
-    title: "Users",
-    href: "/admin/users",
+    title: "Patients",
+    href: "/admin/patients",
     icon: Users,
     children: [
-      { title: "List", href: "/admin/users", icon: List },
-      { title: "Profile", href: "/admin/users/profile", icon: Contact },
-      { title: "Families", href: "/admin/users/families", icon: Heart },
+      { title: "List", href: "/admin/patients", icon: List },
+      { title: "Profile", href: "/admin/patients/profile", icon: Contact },
+      { title: "Families", href: "/admin/patients/families", icon: Heart },
+    ],
+  },
+  {
+    title: "Businesses",
+    href: "/admin/business",
+    icon: Building2,
+    children: [
+      { title: "List", href: "/admin/business", icon: List },
     ],
   },
   { title: "Billing", href: "/admin/billing", icon: CreditCard },
@@ -84,23 +93,24 @@ const adminNav: NavItem[] = [
 const employeeNav: NavItem[] = [
   { title: "Dashboard", href: "/employee", icon: LayoutDashboard },
   { title: "Patients", href: "/employee/patients", icon: Stethoscope },
+  { title: "Businesses", href: "/employee/business", icon: Building2 },
   { title: "Tests", href: "/employee/tests", icon: FlaskConical },
   { title: "Billing", href: "/employee/billing", icon: CreditCard },
   { title: "My Profile", href: "/employee/profile", icon: UserCircle },
 ]
 
-const b2bNav: NavItem[] = [
-  { title: "Dashboard", href: "/b2b", icon: LayoutDashboard },
-  { title: "Orders", href: "/b2b/orders", icon: Package },
-  { title: "Reports", href: "/b2b/reports", icon: ClipboardList },
-  { title: "Billing", href: "/b2b/billing", icon: CreditCard },
+const businessNav: NavItem[] = [
+  { title: "Dashboard", href: "/business", icon: LayoutDashboard },
+  { title: "Orders", href: "/business/orders", icon: Package },
+  { title: "Reports", href: "/business/reports", icon: ClipboardList },
+  { title: "Billing", href: "/business/billing", icon: CreditCard },
 ]
 
-const userNav: NavItem[] = [
-  { title: "Dashboard", href: "/user", icon: LayoutDashboard },
-  { title: "Bookings", href: "/user/bookings", icon: CalendarCheck },
-  { title: "Reports", href: "/user/reports", icon: FileText },
-  { title: "Invoices", href: "/user/invoices", icon: Receipt },
+const patientNav: NavItem[] = [
+  { title: "Dashboard", href: "/patient", icon: LayoutDashboard },
+  { title: "Bookings", href: "/patient/bookings", icon: CalendarCheck },
+  { title: "Reports", href: "/patient/reports", icon: FileText },
+  { title: "Invoices", href: "/patient/invoices", icon: Receipt },
 ]
 
 function NavMenu({ items }: { items: NavItem[] }) {
@@ -213,10 +223,10 @@ export function AppSidebar({ user }: { user: SidebarUser }) {
         return adminNav
       case "employee":
         return employeeNav
-      case "b2b":
-        return b2bNav
-      case "customer":
-        return userNav
+      case "business":
+        return businessNav
+      case "patient":
+        return patientNav
       default:
         return []
     }

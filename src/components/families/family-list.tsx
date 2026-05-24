@@ -105,7 +105,7 @@ export function FamilyList() {
   if (families.length === 0) {
     return (
       <div className="text-sm text-muted-foreground py-8 text-center">
-        No families created yet. Use the "Potential Families" tab to create families from customers sharing the same phone number.
+        No families created yet. Use the "Potential Families" tab to create families from patients sharing the same phone number.
       </div>
     )
   }
@@ -174,17 +174,17 @@ export function FamilyList() {
                   {family.members.map((member) => (
                     <TableRow key={member.id}>
                       <TableCell className="font-medium">
-                        {member.customer.firstName}
-                        {member.customer.middleName ? ` ${member.customer.middleName}` : ""} {member.customer.lastName}
+                        {member.patient.firstName}
+                        {member.patient.middleName ? ` ${member.patient.middleName}` : ""} {member.patient.lastName}
                       </TableCell>
                       <TableCell className="text-muted-foreground text-xs">
-                        {member.customer.customerCode}
+                        {member.patient.patientCode}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {member.customer.phone}
+                        {member.patient.phone}
                       </TableCell>
                       <TableCell className="text-primary text-sm">
-                        {member.customer.email ?? "—"}
+                        {member.patient.email ?? "—"}
                       </TableCell>
                       <TableCell>
                         <Badge variant={roleBadgeVariant[member.role] ?? "outline"}>
@@ -192,8 +192,8 @@ export function FamilyList() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={member.customer.status === "ACTIVE" ? "default" : "destructive"}>
-                          {member.customer.status}
+                        <Badge variant={member.patient.status === "ACTIVE" ? "default" : "destructive"}>
+                          {member.patient.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -201,7 +201,7 @@ export function FamilyList() {
                           variant="ghost"
                           size="icon-sm"
                           className="cursor-pointer"
-                          onClick={() => router.push(`/admin/users/${member.customer.id}`)}
+                          onClick={() => router.push(`/admin/patients/${member.patient.id}`)}
                         >
                           <Eye className="size-4" />
                           <span className="sr-only">View</span>

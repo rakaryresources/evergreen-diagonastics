@@ -21,11 +21,11 @@ export async function GET(
         select: {
           id: true,
           role: true,
-          customerId: true,
-          customer: {
+          patientId: true,
+          patient: {
             select: {
               id: true,
-              customerCode: true,
+              patientCode: true,
               firstName: true,
               middleName: true,
               lastName: true,
@@ -77,13 +77,13 @@ export async function PUT(
     await prisma.familyMember.deleteMany({ where: { familyId: id } })
 
     for (const member of members) {
-      const customer = await prisma.customer.findUnique({ where: { id: member.customerId } })
-      if (!customer) continue
+      const patient = await prisma.patient.findUnique({ where: { id: member.patientId } })
+      if (!patient) continue
 
       await prisma.familyMember.create({
         data: {
           familyId: id,
-          customerId: member.customerId,
+          patientId: member.patientId,
           role: member.role ?? "OTHER",
         },
       })
@@ -97,11 +97,11 @@ export async function PUT(
         select: {
           id: true,
           role: true,
-          customerId: true,
-          customer: {
+          patientId: true,
+          patient: {
             select: {
               id: true,
-              customerCode: true,
+              patientCode: true,
               firstName: true,
               middleName: true,
               lastName: true,

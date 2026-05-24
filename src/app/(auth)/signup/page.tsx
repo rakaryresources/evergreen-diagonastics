@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Stethoscope, Building2 } from "lucide-react"
+import { Stethoscope, Building2 } from "@/components/ui/icons"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 

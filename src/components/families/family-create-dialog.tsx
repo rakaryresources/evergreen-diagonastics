@@ -26,11 +26,11 @@ import {
 const ROLES = ["HEAD", "SPOUSE", "CHILD", "PARENT", "GUARDIAN", "OTHER"] as const
 
 type MemberInput = {
-  customerId: string
+  patientId: string
   role: string
-  customer: {
+  patient: {
     id: string
-    customerCode: string
+    patientCode: string
     firstName: string
     middleName: string | null
     lastName: string
@@ -73,14 +73,14 @@ export function FamilyCreateDialog({ open, onOpenChange, onCreated, initialMembe
     }
   }
 
-  function setRole(customerId: string, role: string) {
+  function setRole(patientId: string, role: string) {
     setMembers((prev) =>
-      prev.map((m) => (m.customerId === customerId ? { ...m, role } : m))
+      prev.map((m) => (m.patientId === patientId ? { ...m, role } : m))
     )
   }
 
-  function removeMember(customerId: string) {
-    setMembers((prev) => prev.filter((m) => m.customerId !== customerId))
+  function removeMember(patientId: string) {
+    setMembers((prev) => prev.filter((m) => m.patientId !== patientId))
   }
 
   async function handleCreate() {
@@ -102,7 +102,7 @@ export function FamilyCreateDialog({ open, onOpenChange, onCreated, initialMembe
         body: JSON.stringify({
           displayName: name.trim(),
           members: members.map((m) => ({
-            customerId: m.customerId,
+            patientId: m.patientId,
             role: m.role,
           })),
         }),
@@ -127,7 +127,7 @@ export function FamilyCreateDialog({ open, onOpenChange, onCreated, initialMembe
         <DialogHeader>
           <DialogTitle>Create Family</DialogTitle>
           <DialogDescription>
-            Group these customers into a family. Assign roles to each member.
+            Group these patients into a family. Assign roles to each member.
           </DialogDescription>
         </DialogHeader>
 
@@ -146,22 +146,22 @@ export function FamilyCreateDialog({ open, onOpenChange, onCreated, initialMembe
             <p className="text-sm font-medium">Members ({members.length})</p>
             {members.map((member) => (
               <div
-                key={member.customerId}
+                key={member.patientId}
                 className="flex items-center gap-2 rounded-lg border p-3"
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">
-                    {member.customer.firstName}
-                    {member.customer.middleName ? ` ${member.customer.middleName}` : ""}{" "}
-                    {member.customer.lastName}
+                    {member.patient.firstName}
+                    {member.patient.middleName ? ` ${member.patient.middleName}` : ""}{" "}
+                    {member.patient.lastName}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {member.customer.phone} · {member.customer.customerCode}
+                    {member.patient.phone} · {member.patient.patientCode}
                   </p>
                 </div>
                 <Select
                   value={member.role}
-                  onValueChange={(v) => setRole(member.customerId, v)}
+                  onValueChange={(v) => setRole(member.patientId, v)}
                 >
                   <SelectTrigger className="w-[110px]">
                     <SelectValue />
@@ -178,7 +178,7 @@ export function FamilyCreateDialog({ open, onOpenChange, onCreated, initialMembe
                   variant="ghost"
                   size="icon-sm"
                   className="text-destructive hover:bg-destructive/10 shrink-0"
-                  onClick={() => removeMember(member.customerId)}
+                  onClick={() => removeMember(member.patientId)}
                 >
                   <Trash2 className="size-4" />
                 </Button>

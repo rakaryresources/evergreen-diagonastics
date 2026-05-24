@@ -1,4 +1,4 @@
-export type BillingTargetType = "CUSTOMER" | "FAMILY" | "BUSINESS";
+export type BillingTargetType = "PATIENT" | "FAMILY" | "BUSINESS";
 
 export type EmployeeRole =
   | "RECEPTIONIST"
@@ -10,19 +10,19 @@ export type EmployeeRole =
 
 export type EmployeeStatusType = "ACTIVE" | "SUSPENDED" | "TERMINATED";
 
-export type CustomerStatus = "ACTIVE" | "INACTIVE" | "BLOCKED" | "DECEASED";
+export type PatientStatus = "ACTIVE" | "SUSPENDED";
 
-export interface CustomerName {
+export interface PatientName {
   firstName: string;
   middleName?: string | null;
   lastName: string;
 }
 
-export interface CustomerSummary extends CustomerName {
+export interface PatientSummary extends PatientName {
   id: string;
-  customerCode: string;
+  patientCode: string;
   phone: string;
-  status: CustomerStatus;
+  status: PatientStatus;
   familyId?: string | null;
   businessId?: string | null;
 }
@@ -31,7 +31,7 @@ export interface FamilySummary {
   id: string;
   familyCode: string;
   displayName: string;
-  primaryCustomerId?: string | null;
+  primaryPatientId?: string | null;
 }
 
 export interface BusinessSummary {
@@ -42,7 +42,7 @@ export interface BusinessSummary {
   isActive: boolean;
 }
 
-export interface EmployeeSummary extends CustomerName {
+export interface EmployeeSummary extends PatientName {
   id: string;
   phone: String;
   email?: string | null;
@@ -54,10 +54,9 @@ export interface BillSummary {
   id: string;
   billNumber: string;
   targetType: BillingTargetType;
-  customerId?: string | null;
+  patientId?: string | null;
   familyId?: string | null;
   businessId?: string | null;
-  patientCustomerId?: string | null;
   totalAmount: string;
   paidAmount: string;
   balanceAmount: string;

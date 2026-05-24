@@ -132,6 +132,7 @@ model Employee {
   lastName          String?
   gender            Gender         @default(UNKNOWN)
   dateOfBirth       DateTime?
+  age               Int?
   bloodGroup        String?
   phone             String         @unique
   email             String?        @unique
@@ -180,6 +181,7 @@ model Patient {
   middleName     String?
   lastName       String
   dateOfBirth    DateTime?
+  age            Int?
   gender         Gender    @default(UNKNOWN)
   phone          String
   email          String?

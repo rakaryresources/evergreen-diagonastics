@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
+import { calculateAgeFromDob } from "@/lib/utils/age"
 
 export async function GET(
   request: NextRequest,
@@ -31,6 +32,7 @@ export async function GET(
       createdAt: employee.createdAt.toISOString(),
       updatedAt: employee.updatedAt.toISOString(),
       dateOfBirth: employee.dateOfBirth?.toISOString() ?? null,
+      age: calculateAgeFromDob(employee.dateOfBirth),
       approvedAt: employee.approvedAt?.toISOString() ?? null,
       deletedAt: employee.deletedAt?.toISOString() ?? null,
     },
@@ -72,6 +74,7 @@ export async function PUT(
         lastName: lastName ?? undefined,
         gender: gender ?? undefined,
         dateOfBirth: parsedDob,
+        age: calculateAgeFromDob(parsedDob),
         bloodGroup: bloodGroup ?? null,
       },
     })
