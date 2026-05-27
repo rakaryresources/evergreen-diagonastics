@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
+import { DetailRow } from "@/components/ui/detail-row"
 import { PatientAvatar } from "./patient-avatar"
+import { formatDate } from "@/lib/utils/date"
 import type { PatientFull } from "../../lib/types/types"
 
 const roleLabel: Record<string, string> = {
@@ -16,22 +18,6 @@ const roleLabel: Record<string, string> = {
   PARENT: "Parent",
   GUARDIAN: "Guardian",
   OTHER: "Other",
-}
-
-function Row({ label, children }: { label: string; children?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-sm">{children ?? "—"}</span>
-    </div>
-  )
-}
-
-function formatDate(dateStr: string | null) {
-  if (!dateStr) return null
-  return new Date(dateStr).toLocaleDateString("en-IN", {
-    year: "numeric", month: "short", day: "numeric",
-  })
 }
 
 function getStatusBadgeVariant(status: string): "default" | "secondary" | "destructive" | "outline" {
@@ -129,7 +115,7 @@ export function PatientDetailView({ patient, onEdit, onToggleStatus, statusToggl
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Date of Birth</p>
-                <p className="text-sm font-medium">{formatDate(patient.dateOfBirth) ?? "—"}</p>
+                <p className="text-sm font-medium">{formatDate(patient.dateOfBirth)}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-lg border p-3">
@@ -149,7 +135,7 @@ export function PatientDetailView({ patient, onEdit, onToggleStatus, statusToggl
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Joined</p>
-                <p className="text-sm font-medium">{formatDate(patient.createdAt) ?? "—"}</p>
+                <p className="text-sm font-medium">{formatDate(patient.createdAt)}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-lg border p-3">
@@ -172,11 +158,11 @@ export function PatientDetailView({ patient, onEdit, onToggleStatus, statusToggl
         <CardContent>
           {hasAddress ? (
             <div className="flex flex-col">
-              <Row label="Address line 1">{patient.addressLine1}</Row>
-              <Row label="Address line 2">{patient.addressLine2}</Row>
-              <Row label="City">{patient.city}</Row>
-              <Row label="State">{patient.state}</Row>
-              <Row label="Postal code">{patient.postalCode}</Row>
+              <DetailRow label="Address line 1">{patient.addressLine1}</DetailRow>
+              <DetailRow label="Address line 2">{patient.addressLine2}</DetailRow>
+              <DetailRow label="City">{patient.city}</DetailRow>
+              <DetailRow label="State">{patient.state}</DetailRow>
+              <DetailRow label="Postal code">{patient.postalCode}</DetailRow>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">No address added yet.</p>

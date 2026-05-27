@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { RefreshCw, Trash2, Users, Pencil, Eye } from "lucide-react"
+import { RefreshCw, Trash2, Users, Pencil, Eye } from "@/components/ui/icons"
 
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"

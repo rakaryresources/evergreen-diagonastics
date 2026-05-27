@@ -11,7 +11,6 @@ import {
   BarChart3,
   Stethoscope,
   FlaskConical,
-  Package,
   ClipboardList,
   FileText,
   Receipt,
@@ -101,7 +100,7 @@ const employeeNav: NavItem[] = [
 
 const businessNav: NavItem[] = [
   { title: "Dashboard", href: "/business", icon: LayoutDashboard },
-  { title: "Orders", href: "/business/orders", icon: Package },
+  { title: "Employees", href: "/business/employees", icon: UserCheck },
   { title: "Reports", href: "/business/reports", icon: ClipboardList },
   { title: "Billing", href: "/business/billing", icon: CreditCard },
 ]

@@ -3,9 +3,8 @@ import { prisma } from "@/lib/db"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
 
 export async function GET(request: Request) {
-  let auth
   try {
-    auth = requireAdminFromRequest(request)
+    requireAdminFromRequest(request)
   } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 })
   }
@@ -16,9 +15,12 @@ export async function GET(request: Request) {
   const limit = Math.max(1, Math.min(100, parseInt(url.searchParams.get("limit") ?? "10", 10)))
   const skip = (page - 1) * limit
 
-  const where = status && ["ACTIVE", "SUSPENDED"].includes(status)
-    ? { status: status as "ACTIVE" | "SUSPENDED" }
-    : {}
+  const where = {
+    ...(status && ["ACTIVE", "SUSPENDED"].includes(status)
+      ? { status: status as "ACTIVE" | "SUSPENDED" }
+      : {}),
+    deletedAt: null,
+  }
 
   const [patients, total] = await Promise.all([
     prisma.patient.findMany({

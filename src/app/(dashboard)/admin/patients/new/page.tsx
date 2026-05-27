@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Save, Users, UserPlus, Link2 } from "lucide-react"
+import { ArrowLeft, Save, Users, UserPlus, Link2 } from "@/components/ui/icons"
+import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -387,7 +388,7 @@ export default function NewPatientPage() {
               Back
             </Button>
             <Button type="submit" disabled={loading}>
-              <Save data-icon="inline-start" />
+              {loading ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
               {loading ? "Creating..." : familyAction === "join" ? "Create & Join Family" : "Create Patient"}
             </Button>
           </div>
@@ -503,7 +504,7 @@ export default function NewPatientPage() {
 
           <div className="flex items-center gap-2">
             <Button type="submit" disabled={loading || checkingPhone}>
-              <Save data-icon="inline-start" />
+              {(loading || checkingPhone) ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
               {checkingPhone ? "Checking..." : loading ? "Creating..." : "Continue"}
             </Button>
             <Button type="button" variant="outline" onClick={() => router.back()}>

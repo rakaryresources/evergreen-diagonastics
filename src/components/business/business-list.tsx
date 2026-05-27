@@ -1,45 +1,17 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { RefreshCw, Eye, Building2, Plus, Pencil, Trash2 } from "lucide-react"
-import {
-  ColumnDef,
-  ColumnFiltersState,
-  SortingState,
-  VisibilityState,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table"
+import { Eye, Building2, Pencil } from "@/components/ui/icons"
+import type { ColumnDef } from "@tanstack/react-table"
 
 import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Pagination } from "@/components/ui/pagination"
-import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { DataTableColumnHeader } from "@/components/ui/data-table-column-header"
-import type { BusinessSummary, BusinessStatusFilter } from "@/lib/types/types"
-
-const STATUS_TABS: BusinessStatusFilter[] = ["ALL", "ACTIVE", "INACTIVE"]
+import { PaginatedList, type PaginatedListConfig } from "@/components/ui/paginated-list"
+import { formatDate } from "@/lib/utils/date"
+import type { BusinessSummary } from "@/lib/types/types"
 
 const typeLabel: Record<string, string> = {
   CORPORATE: "Corporate",
@@ -50,77 +22,14 @@ const typeLabel: Record<string, string> = {
   OTHER: "Other",
 }
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("en-IN", {
-    year: "numeric", month: "short", day: "numeric",
-  })
-}
-
-const LIMIT = 10
+const STATUS_TABS = [
+  { value: "ALL", label: "All" },
+  { value: "ACTIVE", label: "Active" },
+  { value: "INACTIVE", label: "Inactive" },
+]
 
 export function BusinessList({ basePath, addPath }: { basePath: string; addPath?: string }) {
   const router = useRouter()
-  const [businesses, setBusinesses] = useState<BusinessSummary[]>([])
-  const [tab, setTab] = useState<BusinessStatusFilter>("ALL")
-  const [page, setPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-  const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({})
-  const [deleteLoading, setDeleteLoading] = useState(false)
-
-  const fetchBusinesses = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const params = new URLSearchParams()
-      if (tab !== "ALL") params.set("status", tab)
-      params.set("page", String(page))
-      params.set("limit", String(LIMIT))
-      const res = await fetch(`${basePath}?${params.toString()}`)
-      if (!res.ok) {
-        const data = await res.json().catch(() => null)
-        throw new Error(data?.error ?? "Failed to fetch businesses")
-      }
-      const data = await res.json()
-      setBusinesses(data.businesses)
-      setTotalPages(data.totalPages)
-      setTotal(data.total)
-      setRowSelection({})
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred")
-    } finally {
-      setLoading(false)
-    }
-  }, [tab, page, basePath])
-
-  useEffect(() => {
-    fetchBusinesses()
-  }, [fetchBusinesses])
-
-  async function handleBulkDelete() {
-    const selectedIds = Object.keys(rowSelection)
-    if (selectedIds.length === 0) return
-    setDeleteLoading(true)
-    setError(null)
-    try {
-      await Promise.all(
-        selectedIds.map((id) =>
-          fetch(`/api/admin/business/${id}`, { method: "DELETE" })
-        )
-      )
-      fetchBusinesses()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Bulk delete failed")
-    } finally {
-      setDeleteLoading(false)
-    }
-  }
 
   const columns = useMemo<ColumnDef<BusinessSummary>[]>(
     () => [
@@ -231,225 +140,21 @@ export function BusinessList({ basePath, addPath }: { basePath: string; addPath?
     [router, basePath],
   )
 
-  const table = useReactTable({
-    data: businesses,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      rowSelection,
-    },
-    enableRowSelection: true,
-  })
-
-  const selectedCount = Object.keys(rowSelection).length
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div className="flex gap-1">
-          {STATUS_TABS.map((t) => (
-            <Button
-              key={t}
-              variant={tab === t ? "default" : "outline"}
-              size="sm"
-              onClick={() => {
-                setTab(t)
-                setPage(1)
-              }}
-            >
-              {t.charAt(0) + t.slice(1).toLowerCase()}
-            </Button>
-          ))}
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={fetchBusinesses} disabled={loading}>
-            <RefreshCw className={loading ? "animate-spin" : ""} data-icon="inline-start" />
-          </Button>
-          {addPath && (
-            <Button size="sm" onClick={() => router.push(addPath)}>
-              <Plus data-icon="inline-start" />Add Business
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      {selectedCount > 0 && (
-        <div className="flex items-center justify-between rounded-lg border bg-muted/50 px-4 py-2">
-          <div className="flex items-center gap-3">
-            <Checkbox
-              checked={true}
-              onCheckedChange={() => setRowSelection({})}
-              className="cursor-pointer"
-            />
-            <span className="text-sm font-medium text-foreground">
-              {selectedCount} selected
-            </span>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="text-destructive hover:bg-destructive/10"
-            onClick={handleBulkDelete}
-            disabled={deleteLoading}
-          >
-            <Trash2 className="size-4" />
-            <span className="sr-only">Delete selected</span>
-          </Button>
-        </div>
-      )}
-
-      <div className="flex items-center gap-2">
-        <Input
-          placeholder="Filter by name..."
-          value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-          onChange={(event) =>
-            table.getColumn("name")?.setFilterValue(event.target.value)
-          }
-          className="max-w-sm"
-        />
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button variant="outline" size="sm" className="ml-auto hidden h-8 lg:flex">
-              Columns
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {table
-              .getAllColumns()
-              .filter((column) => column.getCanHide())
-              .map((column) => {
-                return (
-                  <DropdownMenuCheckboxItem
-                    key={column.id}
-                    className="capitalize"
-                    checked={column.getIsVisible()}
-                    onCheckedChange={(value: boolean) =>
-                      column.toggleVisibility(!!value)
-                    }
-                  >
-                    {column.id}
-                  </DropdownMenuCheckboxItem>
-                )
-              })}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      {loading ? (
-        <div className="flex flex-col gap-4">
-          <div className="overflow-hidden rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-10"><Skeleton className="h-4 w-4" /></TableHead>
-                  <TableHead><Skeleton className="h-4 w-16" /></TableHead>
-                  <TableHead><Skeleton className="h-4 w-12" /></TableHead>
-                  <TableHead><Skeleton className="h-4 w-16" /></TableHead>
-                  <TableHead><Skeleton className="h-4 w-16" /></TableHead>
-                  <TableHead><Skeleton className="h-4 w-14" /></TableHead>
-                  <TableHead><Skeleton className="h-4 w-16" /></TableHead>
-                  <TableHead className="text-right"><Skeleton className="h-4 w-16 ml-auto" /></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {Array.from({ length: LIMIT }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell><Skeleton className="h-4 w-4" /></TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="h-8 w-8 rounded-full" />
-                        <Skeleton className="h-4 w-28" />
-                      </div>
-                    </TableCell>
-                    <TableCell><Skeleton className="h-5 w-16 rounded-full" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-14 rounded-full" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                    <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <div className="flex items-center justify-between">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-8 w-48" />
-          </div>
-        </div>
-      ) : businesses.length === 0 ? (
-        <div className="text-sm text-muted-foreground py-8 text-center">No businesses found.</div>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <div className="overflow-hidden rounded-md border">
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => {
-                      return (
-                        <TableHead key={header.id}>
-                          {header.isPlaceholder
-                            ? null
-                            : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                              )}
-                        </TableHead>
-                      )
-                    })}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {table.getRowModel().rows?.length ? (
-                  table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={columns.length} className="h-24 text-center">
-                      No results.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              Showing {businesses.length} of {total} businesses
-            </p>
-            <Pagination
-              page={page}
-              totalPages={totalPages}
-              onPageChange={setPage}
-            />
-          </div>
-        </div>
-      )}
-    </div>
+  const config = useMemo<PaginatedListConfig<BusinessSummary>>(
+    () => ({
+      apiPath: basePath,
+      detailBasePath: basePath,
+      addPath,
+      addLabel: "Add Business",
+      statusTabs: STATUS_TABS,
+      columns,
+      filterPlaceholder: "Filter by name...",
+      emptyMessage: "No businesses found.",
+      entityName: "business",
+      entityNamePlural: "businesses",
+    }),
+    [basePath, addPath, columns],
   )
+
+  return <PaginatedList config={config} />
 }

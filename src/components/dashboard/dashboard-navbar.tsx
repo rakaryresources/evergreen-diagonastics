@@ -80,14 +80,23 @@ export function DashboardNavbar({
       </Button>
 
       <div className="relative flex-1 max-w-md">
-        <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
         <Input
           type="search"
           placeholder="Search..."
-          className="h-8 pl-9 bg-muted/50 border-0 focus-visible:bg-background"
+          className="h-8 pl-9 pr-8 bg-muted/50 border-0 focus-visible:bg-background [&::-webkit-search-cancel-button]:hidden"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        {search && (
+          <button
+            type="button"
+            onClick={() => setSearch("")}
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        )}
       </div>
 
       <div className="ml-auto flex items-center gap-1">

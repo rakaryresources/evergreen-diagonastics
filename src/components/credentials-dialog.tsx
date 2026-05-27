@@ -1,6 +1,6 @@
 "use client"
 
-import { Copy, Check, Mail, KeyRound } from "lucide-react"
+import { Copy, Check, Mail, KeyRound } from "@/components/ui/icons"
 import { useState, useCallback } from "react"
 import { toast } from "sonner"
 

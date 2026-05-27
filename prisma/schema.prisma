@@ -72,6 +72,13 @@ enum AuthMethod {
   PHONE_OTP
 }
 
+enum BusinessEmployeeStatus {
+  ACTIVE
+  INACTIVE
+  ON_LEAVE
+  TERMINATED
+}
+
 // ============ AUTH: OTP Sessions ============
 
 model OtpSession {
@@ -201,6 +208,7 @@ model Patient {
   registeredBy  Employee?                @relation("PatientRegisteredBy", fields: [registeredById], references: [id], onDelete: SetNull)
   businesses    PatientBusinessLink[]
   otpSessions   OtpSession[]
+  businessEmployeeProfiles BusinessEmployee[]
 
   @@index([phone])
   @@index([lastName, firstName])
@@ -231,10 +239,40 @@ model Business {
 
   createdBy Employee?                @relation("BusinessCreatedBy", fields: [createdByEmployeeId], references: [id], onDelete: SetNull)
   patients  PatientBusinessLink[]
+  employees BusinessEmployee[]
 
   @@index([name])
   @@index([contactPhone])
   @@index([userId])
+}
+
+model BusinessEmployee {
+  id              String                @id @default(cuid())
+  businessId      String
+  employeeCode    String?
+  firstName       String
+  middleName      String?
+  lastName        String
+  gender          Gender                @default(UNKNOWN)
+  dateOfBirth     DateTime?
+  age             Int?
+  email           String?
+  designation     String?
+  department      String?
+  status          BusinessEmployeeStatus @default(ACTIVE)
+  linkedPatientId String?
+  addedById       String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  deletedAt       DateTime?
+
+  business       Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  linkedPatient  Patient?  @relation(fields: [linkedPatientId], references: [id], onDelete: SetNull)
+
+  @@unique([businessId, employeeCode])
+  @@index([businessId])
+  @@index([status])
+  @@index([linkedPatientId])
 }
 
 model Branch {

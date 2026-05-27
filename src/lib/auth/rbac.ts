@@ -68,8 +68,18 @@ export function requireEmployeeFromRequest(request: Request) {
   return requireRoleFromRequest(request, ["employee"])
 }
 
+export function requireBusinessFromRequest(request: Request) {
+  return requireRoleFromRequest(request, ["business"])
+}
+
 export async function resolveProfile(userId: string) {
-  const admin = await prisma.admin.findFirst({ where: { userId } })
+  const [admin, employee, patient, business] = await Promise.all([
+    prisma.admin.findFirst({ where: { userId } }),
+    prisma.employee.findFirst({ where: { userId } }),
+    prisma.patient.findFirst({ where: { userId } }),
+    prisma.business.findFirst({ where: { userId } }),
+  ])
+
   if (admin) {
     return {
       type: admin.isSuperAdmin ? ("super_admin" as const) : ("admin" as const),
@@ -77,13 +87,10 @@ export async function resolveProfile(userId: string) {
     }
   }
 
-  const employee = await prisma.employee.findFirst({ where: { userId } })
   if (employee) return { type: "employee" as const, profile: employee }
 
-  const patient = await prisma.patient.findFirst({ where: { userId } })
   if (patient) return { type: "patient" as const, profile: patient }
 
-  const business = await prisma.business.findFirst({ where: { userId } })
   if (business) return { type: "business" as const, profile: business }
 
   return null

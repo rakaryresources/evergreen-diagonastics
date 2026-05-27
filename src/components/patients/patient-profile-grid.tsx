@@ -14,11 +14,7 @@ const statusBadgeVariant: Record<string, "default" | "secondary" | "destructive"
   SUSPENDED: "destructive",
 }
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("en-IN", {
-    year: "numeric", month: "short", day: "numeric",
-  })
-}
+import { formatDate } from "@/lib/utils/date"
 
 function ProfileCard({ patient }: { patient: PatientSummary }) {
   return (

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, use } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowLeft, KeyRound, Save, X } from "lucide-react"
+import { ArrowLeft, KeyRound, Save, X } from "@/components/ui/icons"
+import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -307,7 +308,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
             onClick={handleResetPassword}
             disabled={resetLoading}
           >
-            <KeyRound data-icon="inline-start" className="size-3.5" />
+            {resetLoading ? <Spinner data-icon="inline-start" /> : <KeyRound data-icon="inline-start" className="size-3.5" />}
             {resetLoading ? "Resetting..." : "Reset Password"}
           </Button>
           <div className="flex items-center gap-2">
@@ -358,10 +359,10 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
             />
 
             <div className="flex items-center gap-2">
-              <Button type="submit" disabled={saving}>
-                <Save data-icon="inline-start" />
-                {saving ? "Saving..." : "Save Changes"}
-              </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
+              {saving ? "Saving..." : "Save Changes"}
+            </Button>
               <Button type="button" variant="outline" onClick={cancelEdit}>
                 <X data-icon="inline-start" />
                 Cancel

@@ -5,24 +5,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
+import { DetailRow } from "@/components/ui/detail-row"
 import { EmployeeAvatar } from "./employee-avatar"
+import { formatDate } from "@/lib/utils/date"
 import type { EmployeeFull } from "../../lib/types/types"
-
-function Row({ label, children }: { label: string; children?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-sm">{children ?? "—"}</span>
-    </div>
-  )
-}
-
-function formatDate(dateStr: string | null) {
-  if (!dateStr) return null
-  return new Date(dateStr).toLocaleDateString("en-IN", {
-    year: "numeric", month: "short", day: "numeric",
-  })
-}
 
 function getStatusBadgeVariant(status: string): "default" | "secondary" | "destructive" | "outline" {
   switch (status) {
@@ -122,7 +108,7 @@ export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusTog
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Date of Birth</p>
-                <p className="text-sm font-medium">{formatDate(employee.dateOfBirth) ?? "—"}</p>
+                <p className="text-sm font-medium">{formatDate(employee.dateOfBirth)}</p>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-lg border p-3">
@@ -151,7 +137,7 @@ export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusTog
               </div>
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Joined</p>
-                <p className="text-sm font-medium">{formatDate(employee.createdAt) ?? "—"}</p>
+                <p className="text-sm font-medium">{formatDate(employee.createdAt)}</p>
               </div>
             </div>
           </div>
@@ -165,10 +151,10 @@ export function EmployeeDetailView({ employee, onEdit, onToggleStatus, statusTog
         <CardContent>
           {hasAddress ? (
             <div className="flex flex-col">
-              <Row label="Pincode">{employee.address?.pincode}</Row>
-              <Row label="City">{employee.address?.city}</Row>
-              <Row label="State">{employee.address?.state}</Row>
-              <Row label="Address">{employee.address?.address}</Row>
+              <DetailRow label="Pincode">{employee.address?.pincode}</DetailRow>
+              <DetailRow label="City">{employee.address?.city}</DetailRow>
+              <DetailRow label="State">{employee.address?.state}</DetailRow>
+              <DetailRow label="Address">{employee.address?.address}</DetailRow>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">No address added yet.</p>

@@ -1,10 +1,12 @@
 import { useTransition } from "react"
-import { Pencil, Phone, Mail, Building2, MapPin, Hash, IndianRupee, User } from "lucide-react"
+import { Pencil, Phone, Mail, Building2, MapPin, Hash, IndianRupee, User } from "@/components/ui/icons"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
+import { DetailRow } from "@/components/ui/detail-row"
+import { formatDate } from "@/lib/utils/date"
 import type { BusinessFull } from "@/lib/types/types"
 
 const typeLabel: Record<string, string> = {
@@ -14,22 +16,6 @@ const typeLabel: Record<string, string> = {
   CLINIC: "Clinic",
   LAB: "Lab",
   OTHER: "Other",
-}
-
-function Row({ label, children }: { label: string; children?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-sm">{children ?? "—"}</span>
-    </div>
-  )
-}
-
-function formatDate(dateStr: string | null) {
-  if (!dateStr) return null
-  return new Date(dateStr).toLocaleDateString("en-IN", {
-    year: "numeric", month: "short", day: "numeric",
-  })
 }
 
 type Props = {
@@ -174,9 +160,9 @@ export function BusinessDetailView({ business, onEdit, onToggleStatus, statusTog
         </CardHeader>
         <CardContent>
           <div className="flex flex-col">
-            <Row label="Type">{typeLabel[business.type] ?? business.type}</Row>
-            <Row label="Created">{formatDate(business.createdAt) ?? "—"}</Row>
-            <Row label="Last Updated">{formatDate(business.updatedAt) ?? "—"}</Row>
+            <DetailRow label="Type">{typeLabel[business.type] ?? business.type}</DetailRow>
+            <DetailRow label="Created">{formatDate(business.createdAt)}</DetailRow>
+            <DetailRow label="Last Updated">{formatDate(business.updatedAt)}</DetailRow>
           </div>
         </CardContent>
       </Card>

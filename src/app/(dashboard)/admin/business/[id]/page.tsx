@@ -2,35 +2,23 @@
 
 import { useState, useEffect, use } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ArrowLeft, Save, X } from "lucide-react"
+import { ArrowLeft, Save, X } from "@/components/ui/icons"
+import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { BusinessDetailView } from "@/components/business/business-detail-view"
+import { BusinessForm } from "@/components/business/business-form"
+import { businessCreateSchema, formatZodErrors } from "@/lib/validations/business"
 import type { BusinessFull } from "@/lib/types/types"
-
-const BUSINESS_TYPES = ["CORPORATE", "INSURANCE", "HOSPITAL", "CLINIC", "LAB", "OTHER"] as const
-
-const typeLabel: Record<string, string> = {
-  CORPORATE: "Corporate",
-  INSURANCE: "Insurance",
-  HOSPITAL: "Hospital",
-  CLINIC: "Clinic",
-  LAB: "Lab",
-  OTHER: "Other",
-}
 
 const EMPTY_FORM = {
   name: "",
-  type: "CORPORATE" as typeof BUSINESS_TYPES[number],
+  type: "CORPORATE",
   gstNumber: "",
   contactPersonName: "",
   contactPhone: "",
@@ -56,9 +44,16 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
   const [error, setError] = useState<string | null>(null)
   const [statusToggling, setStatusToggling] = useState(false)
   const [form, setForm] = useState({ ...EMPTY_FORM })
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   function setField(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }))
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev
+      const next = { ...prev }
+      delete next[field]
+      return next
+    })
   }
 
   function enterEditMode() {
@@ -68,6 +63,7 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
   function cancelEdit() {
     if (!business) return
     populateForm(business)
+    setFieldErrors({})
     setMode("view")
   }
 
@@ -111,26 +107,21 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault()
+    setFieldErrors({})
+
+    const result = businessCreateSchema.safeParse(form)
+    if (!result.success) {
+      setFieldErrors(formatZodErrors(result.error))
+      return
+    }
+
     setSaving(true)
     setError(null)
     try {
       const res = await fetch(`/api/admin/business/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name || undefined,
-          type: form.type,
-          gstNumber: form.gstNumber || null,
-          contactPersonName: form.contactPersonName || null,
-          contactPhone: form.contactPhone || null,
-          contactEmail: form.contactEmail || null,
-          billingAddress1: form.billingAddress1 || null,
-          billingAddress2: form.billingAddress2 || null,
-          city: form.city || null,
-          state: form.state || null,
-          postalCode: form.postalCode || null,
-          creditLimit: form.creditLimit || "0",
-        }),
+        body: JSON.stringify(result.data),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => null)
@@ -257,84 +248,10 @@ export default function AdminBusinessDetailPage({ params }: { params: Promise<{ 
       ) : (
         <form onSubmit={handleSave} noValidate>
           <div className="flex flex-col gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Business Details</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="name">Name *</Label>
-                    <Input id="name" value={form.name} onChange={(e) => setField("name", e.target.value)} required />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="type">Type</Label>
-                    <Select value={form.type} onValueChange={(v) => setField("type", v)}>
-                      <SelectTrigger id="type"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {BUSINESS_TYPES.map((t) => (
-                          <SelectItem key={t} value={t}>{typeLabel[t]}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="gstNumber">GSTIN</Label>
-                    <Input id="gstNumber" value={form.gstNumber} onChange={(e) => setField("gstNumber", e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="contactPersonName">Contact Person</Label>
-                    <Input id="contactPersonName" value={form.contactPersonName} onChange={(e) => setField("contactPersonName", e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="contactPhone">Phone</Label>
-                    <Input id="contactPhone" value={form.contactPhone} onChange={(e) => setField("contactPhone", e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="contactEmail">Email</Label>
-                    <Input id="contactEmail" type="email" value={form.contactEmail} onChange={(e) => setField("contactEmail", e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="creditLimit">Credit Limit (₹)</Label>
-                    <Input id="creditLimit" type="number" value={form.creditLimit} onChange={(e) => setField("creditLimit", e.target.value)} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Billing Address</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="flex flex-col gap-2 sm:col-span-2">
-                    <Label htmlFor="billingAddress1">Address Line 1</Label>
-                    <Input id="billingAddress1" value={form.billingAddress1} onChange={(e) => setField("billingAddress1", e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="billingAddress2">Address Line 2</Label>
-                    <Input id="billingAddress2" value={form.billingAddress2} onChange={(e) => setField("billingAddress2", e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="city">City</Label>
-                    <Input id="city" value={form.city} onChange={(e) => setField("city", e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="state">State</Label>
-                    <Input id="state" value={form.state} onChange={(e) => setField("state", e.target.value)} />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="postalCode">Postal Code</Label>
-                    <Input id="postalCode" value={form.postalCode} onChange={(e) => setField("postalCode", e.target.value)} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
+            <BusinessForm form={form} setField={setField} errors={fieldErrors} />
             <div className="flex items-center gap-2">
               <Button type="submit" disabled={saving}>
-                <Save data-icon="inline-start" />
+                {saving ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
                 {saving ? "Saving..." : "Save Changes"}
               </Button>
               <Button type="button" variant="outline" onClick={cancelEdit}>

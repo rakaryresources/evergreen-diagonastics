@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
@@ -62,6 +63,7 @@ export function PatientSignup() {
         </Field>
         {error && <FieldError>{error}</FieldError>}
         <Button type="submit" disabled={loading}>
+          {loading && <Spinner data-icon="inline-start" />}
           {loading ? "Sending OTP..." : "Continue with OTP"}
         </Button>
         <FieldDescription className="text-center">

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Users, Link2 } from "lucide-react"
+import { Users, Link2 } from "@/components/ui/icons"
 
 import { FamilyList } from "@/components/families/family-list"
 import { DuplicatePhonesList } from "@/components/families/duplicate-phones-list"

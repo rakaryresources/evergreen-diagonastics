@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Save } from "lucide-react"
+import { ArrowLeft, Save } from "@/components/ui/icons"
+import { Spinner } from "@/components/ui/spinner"
 
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -106,7 +107,7 @@ export default function EmployeeNewBusinessPage() {
 
           <div className="flex items-center gap-2">
             <Button type="submit" disabled={loading}>
-              <Save data-icon="inline-start" />
+              {loading ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
               {loading ? "Creating..." : "Create Business"}
             </Button>
             <Button type="button" variant="outline" onClick={() => router.back()}>

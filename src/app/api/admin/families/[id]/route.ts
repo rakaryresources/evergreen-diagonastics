@@ -66,53 +66,61 @@ export async function PUT(
   const body = await request.json()
   const { displayName, members } = body
 
-  if (displayName) {
-    await prisma.family.update({
-      where: { id },
-      data: { displayName },
-    })
-  }
-
-  if (members && Array.isArray(members)) {
-    await prisma.familyMember.deleteMany({ where: { familyId: id } })
-
-    for (const member of members) {
-      const patient = await prisma.patient.findUnique({ where: { id: member.patientId } })
-      if (!patient) continue
-
-      await prisma.familyMember.create({
-        data: {
-          familyId: id,
-          patientId: member.patientId,
-          role: member.role ?? "OTHER",
-        },
+  const updated = await prisma.$transaction(async (tx) => {
+    if (displayName) {
+      await tx.family.update({
+        where: { id },
+        data: { displayName },
       })
     }
-  }
 
-  const updated = await prisma.family.findUnique({
-    where: { id },
-    include: {
-      members: {
-        select: {
-          id: true,
-          role: true,
-          patientId: true,
-          patient: {
-            select: {
-              id: true,
-              patientCode: true,
-              firstName: true,
-              middleName: true,
-              lastName: true,
-              phone: true,
-              email: true,
-              status: true,
+    if (members && Array.isArray(members) && members.length > 0) {
+      const memberIds: string[] = members.map((m: { patientId: string }) => m.patientId)
+      const validPatients = await tx.patient.findMany({
+        where: { id: { in: memberIds } },
+        select: { id: true },
+      })
+      const validPatientIds = new Set(validPatients.map((p) => p.id))
+
+      await tx.familyMember.deleteMany({ where: { familyId: id } })
+
+      for (const member of members) {
+        if (!validPatientIds.has(member.patientId)) continue
+
+        await tx.familyMember.create({
+          data: {
+            familyId: id,
+            patientId: member.patientId,
+            role: member.role ?? "OTHER",
+          },
+        })
+      }
+    }
+
+    return tx.family.findUnique({
+      where: { id },
+      include: {
+        members: {
+          select: {
+            id: true,
+            role: true,
+            patientId: true,
+            patient: {
+              select: {
+                id: true,
+                patientCode: true,
+                firstName: true,
+                middleName: true,
+                lastName: true,
+                phone: true,
+                email: true,
+                status: true,
+              },
             },
           },
         },
       },
-    },
+    })
   })
 
   return NextResponse.json({ family: updated })

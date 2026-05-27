@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Save, Copy, Check, Mail, KeyRound } from "lucide-react"
+import { ArrowLeft, Save, Copy, Check, Mail, KeyRound } from "@/components/ui/icons"
+import { Spinner } from "@/components/ui/spinner"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -223,7 +224,7 @@ export default function NewEmployeePage() {
 
           <div className="flex items-center gap-2">
             <Button type="submit" disabled={loading}>
-              <Save data-icon="inline-start" />
+              {loading ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
               {loading ? "Creating..." : "Create Employee"}
             </Button>
             <Button type="button" variant="outline" onClick={() => router.back()}>

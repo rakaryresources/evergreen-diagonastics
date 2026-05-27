@@ -40,7 +40,7 @@ const API_ROLE_PREFIXES: Record<string, string[]> = {
   super_admin: ["/api/admin"],
   admin: ["/api/admin"],
   employee: ["/api/employee"],
-  business: [],
+  business: ["/api/business"],
   patient: [],
 }
 

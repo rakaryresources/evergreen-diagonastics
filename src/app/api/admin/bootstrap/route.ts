@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient as createSupabaseAdmin } from "@supabase/supabase-js"
 import { prisma } from "@/lib/db"
+import { supabaseAdmin } from "@/lib/supabase/admin"
 import { PREFIX_ADMIN } from "@/lib/id-generator"
 
 export async function POST(request: NextRequest) {
   const bootstrapKey = request.headers.get("x-bootstrap-key")
-    ?? request.nextUrl.searchParams.get("key")
 
   if (!bootstrapKey || bootstrapKey !== process.env.ADMIN_BOOTSTRAP_KEY) {
     return NextResponse.json({ error: "Invalid bootstrap key" }, { status: 403 })
@@ -23,11 +22,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Admin already exists", id: existing.id })
   }
 
-  const supabaseAdmin = createSupabaseAdmin(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  )
-
   const { data: authData, error: createError } = await supabaseAdmin.auth.admin.createUser({
     email: adminEmail,
     password: adminPassword,
@@ -39,17 +33,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: createError?.message ?? "Failed to create auth user" }, { status: 500 })
   }
 
-  const admin = await prisma.admin.create({
-    data: {
-      adminCode: `${PREFIX_ADMIN}001`,
-      firstName: "Admin",
-      lastName: "User",
-      phone: "0000000000",
-      email: adminEmail,
-      userId: authData.user.id,
-      isSuperAdmin: true,
-    },
-  })
+  try {
+    const admin = await prisma.admin.create({
+      data: {
+        adminCode: `${PREFIX_ADMIN}001`,
+        firstName: "Admin",
+        lastName: "User",
+        phone: "0000000000",
+        email: adminEmail,
+        userId: authData.user.id,
+        isSuperAdmin: true,
+      },
+    })
 
-  return NextResponse.json({ message: "Admin created", id: admin.id })
+    return NextResponse.json({ message: "Admin created", id: admin.id })
+  } catch (err) {
+    await supabaseAdmin.auth.admin.deleteUser(authData.user.id)
+    throw err
+  }
 }

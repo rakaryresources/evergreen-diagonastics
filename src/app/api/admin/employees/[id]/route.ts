@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
 import { calculateAgeFromDob } from "@/lib/utils/age"
+import { employeeUpdateSchema, formatZodErrors } from "@/lib/validations/employee"
 
 export async function GET(
   request: NextRequest,
@@ -57,47 +58,58 @@ export async function PUT(
   }
 
   const body = await request.json()
-  const {
-    title, firstName, middleName, lastName, gender, dateOfBirth, bloodGroup,
-    pincode, city, state, address,
-  } = body
 
-  const parsedDob = dateOfBirth ? new Date(dateOfBirth) : null
+  const result = employeeUpdateSchema.safeParse(body)
+  if (!result.success) {
+    return NextResponse.json(
+      { error: "Validation failed", fields: formatZodErrors(result.error) },
+      { status: 400 },
+    )
+  }
 
-  await prisma.$transaction(async (tx) => {
-    await tx.employee.update({
-      where: { id },
-      data: {
-        title: title ?? null,
-        firstName: firstName ?? undefined,
-        middleName: middleName ?? null,
-        lastName: lastName ?? undefined,
-        gender: gender ?? undefined,
-        dateOfBirth: parsedDob,
-        age: calculateAgeFromDob(parsedDob),
-        bloodGroup: bloodGroup ?? null,
-      },
+  const parsedDob = result.data.dateOfBirth ? new Date(result.data.dateOfBirth) : null
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.employee.update({
+        where: { id },
+        data: {
+          title: result.data.title ?? null,
+          firstName: result.data.firstName,
+          middleName: result.data.middleName ?? null,
+          lastName: result.data.lastName,
+          gender: result.data.gender,
+          dateOfBirth: parsedDob,
+          age: calculateAgeFromDob(parsedDob),
+          bloodGroup: result.data.bloodGroup ?? null,
+        },
+      })
+
+      await tx.employeeAddress.upsert({
+        where: { employeeId: id },
+        create: {
+          employeeId: id,
+          pincode: result.data.pincode ?? null,
+          city: result.data.city ?? null,
+          state: result.data.state ?? null,
+          address: result.data.address ?? null,
+        },
+        update: {
+          pincode: result.data.pincode ?? null,
+          city: result.data.city ?? null,
+          state: result.data.state ?? null,
+          address: result.data.address ?? null,
+        },
+      })
     })
 
-    await tx.employeeAddress.upsert({
-      where: { employeeId: id },
-      create: {
-        employeeId: id,
-        pincode: pincode ?? null,
-        city: city ?? null,
-        state: state ?? null,
-        address: address ?? null,
-      },
-      update: {
-        pincode: pincode ?? null,
-        city: city ?? null,
-        state: state ?? null,
-        address: address ?? null,
-      },
-    })
-  })
-
-  return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true })
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update employee" },
+      { status: 500 },
+    )
+  }
 }
 
 export async function DELETE(

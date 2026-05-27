@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
 import { calculateAgeFromDob } from "@/lib/utils/age"
 import { checkEmailConflict, formatEmailConflictError } from "@/lib/auth/email-conflict"
+import { patientUpdateSchema, formatZodErrors } from "@/lib/validations/patient"
 
 export async function GET(
   request: NextRequest,
@@ -77,15 +78,18 @@ export async function PUT(
   }
 
   const body = await request.json()
-  const {
-    firstName, middleName, lastName, gender, dateOfBirth,
-    email, phone,
-    addressLine1, addressLine2, city, state, postalCode,
-  } = body
 
-  if (email !== undefined && email !== existing.email) {
-    if (email) {
-      const conflict = await checkEmailConflict(email, { excludeRole: "patient", excludePatientId: id })
+  const result = patientUpdateSchema.safeParse(body)
+  if (!result.success) {
+    return NextResponse.json(
+      { error: "Validation failed", fields: formatZodErrors(result.error) },
+      { status: 400 },
+    )
+  }
+
+  if (result.data.email !== undefined && result.data.email !== existing.email) {
+    if (result.data.email) {
+      const conflict = await checkEmailConflict(result.data.email, { excludeRole: "patient", excludePatientId: id })
       if (conflict.conflict) {
         return NextResponse.json(
           { error: formatEmailConflictError(conflict.entityType) },
@@ -95,28 +99,35 @@ export async function PUT(
     }
   }
 
-  const parsedDob = dateOfBirth ? new Date(dateOfBirth) : null
+  const parsedDob = result.data.dateOfBirth ? new Date(result.data.dateOfBirth) : null
 
-  const updated = await prisma.patient.update({
-    where: { id },
-    data: {
-      firstName: firstName ?? undefined,
-      middleName: middleName ?? null,
-      lastName: lastName ?? undefined,
-      gender: gender ?? undefined,
-      dateOfBirth: parsedDob,
-      age: calculateAgeFromDob(parsedDob),
-      email: email ?? null,
-      phone: phone ?? undefined,
-      addressLine1: addressLine1 ?? null,
-      addressLine2: addressLine2 ?? null,
-      city: city ?? null,
-      state: state ?? null,
-      postalCode: postalCode ?? null,
-    },
-  })
+  try {
+    const updated = await prisma.patient.update({
+      where: { id },
+      data: {
+        firstName: result.data.firstName,
+        middleName: result.data.middleName ?? null,
+        lastName: result.data.lastName,
+        gender: result.data.gender,
+        dateOfBirth: parsedDob,
+        age: calculateAgeFromDob(parsedDob),
+        email: result.data.email ?? null,
+        phone: result.data.phone,
+        addressLine1: result.data.addressLine1 ?? null,
+        addressLine2: result.data.addressLine2 ?? null,
+        city: result.data.city ?? null,
+        state: result.data.state ?? null,
+        postalCode: result.data.postalCode ?? null,
+      },
+    })
 
-  return NextResponse.json({ success: true, patient: updated })
+    return NextResponse.json({ success: true, patient: updated })
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update patient" },
+      { status: 500 },
+    )
+  }
 }
 
 export async function DELETE(

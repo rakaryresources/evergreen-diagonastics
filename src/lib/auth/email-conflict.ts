@@ -63,7 +63,9 @@ export async function checkEmailConflict(
       if (data.users.length < perPage) break
       page++
     }
-  } catch {}
+  } catch (err) {
+    console.error("Failed to check Supabase auth users for email conflict:", err)
+  }
 
   return { conflict: false }
 }

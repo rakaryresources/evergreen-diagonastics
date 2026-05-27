@@ -195,3 +195,44 @@ export type BusinessFull = {
   createdAt: string
   updatedAt: string
 }
+
+export type BusinessEmployeeStatus = "ACTIVE" | "INACTIVE" | "ON_LEAVE" | "TERMINATED"
+
+export type BusinessEmployeeSummary = {
+  id: string
+  employeeCode: string | null
+  firstName: string
+  middleName: string | null
+  lastName: string
+  gender: string
+  designation: string | null
+  department: string | null
+  age: number | null
+  email: string | null
+  status: BusinessEmployeeStatus
+}
+
+export type BusinessEmployeeFull = {
+  id: string
+  employeeCode: string | null
+  firstName: string
+  middleName: string | null
+  lastName: string
+  gender: string
+  dateOfBirth: string | null
+  age: number | null
+  email: string | null
+  designation: string | null
+  department: string | null
+  status: BusinessEmployeeStatus
+  linkedPatientId: string | null
+  createdAt: string
+  updatedAt: string
+  business: {
+    id: string
+    businessCode: string
+    name: string
+  }
+}
+
+export type BusinessEmployeeStatusFilter = "ALL" | "ACTIVE" | "INACTIVE" | "ON_LEAVE" | "TERMINATED"

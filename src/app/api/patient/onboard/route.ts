@@ -65,6 +65,21 @@ export async function POST(request: NextRequest) {
       existingUserId: existing.userId,
     })
 
+    if (!existing.userId) {
+      await prisma.patient.update({
+        where: { id: existing.id },
+        data: { userId: authUserId },
+      })
+    }
+
+    await prisma.businessEmployee.updateMany({
+      where: {
+        phone: otpSession.phone,
+        linkedPatientId: null,
+      },
+      data: { linkedPatientId: existing.id },
+    })
+
     const tokens = await createSupabaseSessionTokens({ email, password })
 
     return NextResponse.json({
@@ -179,6 +194,14 @@ export async function POST(request: NextRequest) {
       },
     })
   }
+
+  await prisma.businessEmployee.updateMany({
+    where: {
+      phone: otpSession.phone,
+      linkedPatientId: null,
+    },
+    data: { linkedPatientId: patient.id },
+  })
 
   try {
     const { authUserId, email, password } = await ensurePhoneAuthUser({

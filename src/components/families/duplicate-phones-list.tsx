@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Link2, Plus, RefreshCw } from "lucide-react"
+import { Link2, Plus, RefreshCw } from "@/components/ui/icons"
 
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { FamilyCreateDialog } from "./family-create-dialog"
+import { formatDate } from "@/lib/utils/date"
 import type { DuplicatePhoneGroup } from "../../lib/types/types"
 
 export function DuplicatePhonesList() {
@@ -158,9 +159,7 @@ export function DuplicatePhonesList() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {new Date(patient.createdAt).toLocaleDateString("en-IN", {
-                      year: "numeric", month: "short", day: "numeric",
-                    })}
+                    {formatDate(patient.createdAt)}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button

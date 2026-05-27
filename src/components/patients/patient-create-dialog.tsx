@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react"
 import { Link2, Users, UserPlus } from "@/components/ui/icons"
+import { Spinner } from "@/components/ui/spinner"
 import { CredentialsDialog } from "@/components/credentials-dialog"
 
 import { Button } from "@/components/ui/button"
@@ -444,6 +445,7 @@ export function PatientCreateDialog({ open, onOpenChange, onCreated }: Props) {
                   Back
                 </Button>
                 <Button type="submit" disabled={loading}>
+                  {loading && <Spinner data-icon="inline-start" />}
                   {loading ? "Creating..." : familyAction === "join" ? "Create & Join Family" : "Create Patient"}
                 </Button>
               </DialogFooter>
@@ -548,6 +550,7 @@ export function PatientCreateDialog({ open, onOpenChange, onCreated }: Props) {
           <DialogFooter>
             <Button variant="outline" type="button" onClick={() => handleOpenChange(false)}>Cancel</Button>
             <Button type="submit" disabled={loading || checkingPhone}>
+              {(loading || checkingPhone) && <Spinner data-icon="inline-start" />}
               {checkingPhone ? "Checking..." : loading ? "Creating..." : "Continue"}
             </Button>
           </DialogFooter>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { requireAdminFromRequest } from "@/lib/auth/rbac"
+import { businessCreateSchema, formatZodErrors } from "@/lib/validations/business"
 
 export async function GET(
   request: NextRequest,
@@ -53,30 +54,41 @@ export async function PUT(
   }
 
   const body = await request.json()
-  const {
-    name, type, gstNumber, contactPersonName, contactPhone, contactEmail,
-    billingAddress1, billingAddress2, city, state, postalCode, creditLimit,
-  } = body
 
-  const updated = await prisma.business.update({
-    where: { id },
-    data: {
-      name: name ?? undefined,
-      type: type ?? undefined,
-      gstNumber: gstNumber !== undefined ? (gstNumber || null) : undefined,
-      contactPersonName: contactPersonName !== undefined ? (contactPersonName || null) : undefined,
-      contactPhone: contactPhone !== undefined ? (contactPhone || null) : undefined,
-      contactEmail: contactEmail !== undefined ? (contactEmail || null) : undefined,
-      billingAddress1: billingAddress1 !== undefined ? (billingAddress1 || null) : undefined,
-      billingAddress2: billingAddress2 !== undefined ? (billingAddress2 || null) : undefined,
-      city: city !== undefined ? (city || null) : undefined,
-      state: state !== undefined ? (state || null) : undefined,
-      postalCode: postalCode !== undefined ? (postalCode || null) : undefined,
-      creditLimit: creditLimit !== undefined ? creditLimit : undefined,
-    },
-  })
+  const result = businessCreateSchema.safeParse(body)
+  if (!result.success) {
+    return NextResponse.json(
+      { error: "Validation failed", fields: formatZodErrors(result.error) },
+      { status: 400 },
+    )
+  }
 
-  return NextResponse.json({ success: true, business: updated })
+  try {
+    const updated = await prisma.business.update({
+      where: { id },
+      data: {
+        name: result.data.name,
+        type: result.data.type,
+        gstNumber: result.data.gstNumber || null,
+        contactPersonName: result.data.contactPersonName || null,
+        contactPhone: result.data.contactPhone || null,
+        contactEmail: result.data.contactEmail || null,
+        billingAddress1: result.data.billingAddress1 || null,
+        billingAddress2: result.data.billingAddress2 || null,
+        city: result.data.city || null,
+        state: result.data.state || null,
+        postalCode: result.data.postalCode || null,
+        creditLimit: result.data.creditLimit || undefined,
+      },
+    })
+
+    return NextResponse.json({ success: true, business: updated })
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update business" },
+      { status: 500 },
+    )
+  }
 }
 
 export async function DELETE(

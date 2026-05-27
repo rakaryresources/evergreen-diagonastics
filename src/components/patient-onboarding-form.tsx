@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { User, Check, ChevronRight, ChevronLeft } from "lucide-react"
+import { User, Check, ChevronRight, ChevronLeft } from "@/components/ui/icons"
 
 import { Button } from "@/components/ui/button"
 import {

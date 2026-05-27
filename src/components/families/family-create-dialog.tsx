@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Trash2 } from "lucide-react"
+import { Trash2 } from "@/components/ui/icons"
+import { Spinner } from "@/components/ui/spinner"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -199,6 +200,7 @@ export function FamilyCreateDialog({ open, onOpenChange, onCreated, initialMembe
         <DialogFooter>
           <Button variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
           <Button onClick={handleCreate} disabled={loading || members.length === 0}>
+            {loading && <Spinner data-icon="inline-start" />}
             {loading ? "Creating..." : "Create Family"}
           </Button>
         </DialogFooter>
