@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 function isThirdPartyError(error: Error) {
   const msg = error.message ?? ""
   const stack = error.stack ?? ""
-  return /hcaptcha|msg91|verify\.msg91|recaptcha|googleapis\.com\/recaptcha/i.test(msg + stack)
+  return /hcaptcha|recaptcha/i.test(msg + stack)
 }
 
 export default function ErrorPage({

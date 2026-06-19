@@ -11,7 +11,7 @@ function isThirdPartyError(event: ErrorEvent | PromiseRejectionEvent | Error) {
         ? event.message
         : String(event)
 
-  return /hcaptcha|msg91|verify\.msg91|recaptcha|googleapis\.com\/recaptcha/i.test(msg)
+  return /hcaptcha|recaptcha/i.test(msg)
 }
 
 export default function GlobalError({

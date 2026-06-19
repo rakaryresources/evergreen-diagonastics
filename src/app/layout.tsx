@@ -29,8 +29,8 @@ const brockmann = localFont({
 });
 
 export const metadata: Metadata = {
-	title: "Evergreen Diagnostic",
-	description: "Evergreen Diagnostic management platform",
+  title: "Evergreen Diagnostics",
+  description: "Evergreen Diagnostics showcases doctors, test offerings, and online consultation enquiries.",
 };
 
 export default function RootLayout({

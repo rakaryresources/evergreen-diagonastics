@@ -1,5 +1,33 @@
+import { auth } from "@/lib/auth"
+import { headers } from "next/headers"
 import { redirect } from "next/navigation"
+import { LoginForm } from "@/components/auth/login-form"
 
-export default function LoginPage() {
-  redirect("/login/employee")
+export const metadata = {
+  title: "Admin Login | Evergreen",
+}
+
+export default async function LoginPage() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+
+  if (session) {
+    redirect("/admin")
+  }
+
+  return (
+    <div className="flex min-h-svh items-center justify-center bg-[#f6f2ea] px-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 text-center">
+          <span className="inline-grid size-12 place-items-center rounded-2xl bg-[#16362f] text-lg font-semibold text-[#f6f2ea]">
+            E
+          </span>
+          <h1 className="mt-4 text-2xl font-semibold text-[#132a23]">Admin Login</h1>
+          <p className="mt-2 text-sm text-[#5e726a]">Sign in to manage inquiries, doctors, and tests.</p>
+        </div>
+        <LoginForm />
+      </div>
+    </div>
+  )
 }

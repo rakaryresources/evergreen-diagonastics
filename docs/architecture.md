@@ -13,9 +13,9 @@
 | **Icons** | HugeIcons + Lucide | Icon libraries |
 | **Tables** | TanStack React Table v8 | Headless data tables |
 | **Validation** | Zod v4 | Schema validation for API inputs |
-| **Database** | PostgreSQL (Supabase) | Primary data store |
+| **Database** | PostgreSQL | Primary data store |
 | **ORM** | Prisma 7.x + `@prisma/adapter-pg` | Type-safe database access via `pg` driver pool |
-| **Auth** | Supabase Auth | Email/password + phone OTP authentication |
+| **Auth** | Better Auth | Email/password + phone OTP authentication |
 | **SMS** | MSG91 Direct OTP API | OTP delivery for patient/business login |
 | **Toasts** | Sonner | Toast notifications |
 | **Theme** | next-themes | Dark/light mode toggle |
@@ -71,7 +71,7 @@ evergreen/
 │   └── logo.webp                           # App logo
 │
 ├── scripts/
-│   └── seed-admin.ts                       # Admin user seed script (creates Supabase + Prisma records)
+│   └── seed-admin.ts                       # Admin user seed script (creates Prisma records)
 │
 ├── src/
 │   ├── proxy.ts                            # Next.js middleware — auth check, RBAC, route protection
@@ -246,12 +246,7 @@ evergreen/
 │       │   ├── email-conflict.ts          # Email conflict detection across entities
 │       │   ├── get-user.ts                # Extract AuthUser from request headers
 │       │   ├── rbac.ts                    # Role-based access control (requireRole, requireAdmin, etc.)
-│       │   └── session.ts                 # Supabase auth session management
-│       ├── supabase/
-│       │   ├── admin.ts                   # Supabase admin client (service_role key — bypasses RLS)
-│       │   ├── client.ts                  # Supabase browser client (anon key — respects RLS)
-│       │   ├── middleware.ts              # Supabase SSR server client for middleware
-│       │   └── server.ts                  # Supabase SSR server client for Route Handlers & RSC
+│   │   └── session.ts                 # Session management
 │       ├── validations/                    # Zod input schemas
 │       │   ├── business.ts                # Business creation/validation schemas
 │       │   ├── business-employee.ts        # Business employee schemas
@@ -304,7 +299,7 @@ This file acts as the Next.js middleware. It runs on **every request** (except s
 
 1. **Skips** public paths (/, /about, /contact, /services, /login/*, /signup/*, /verify-otp, /onboarding/*)
 2. **Skips** public API prefixes (/api/auth, /api/webhooks, /api/patient/onboard, /api/admin/bootstrap)
-3. **Validates** the Supabase session cookie using `@supabase/ssr`
+3. **Validates** the session cookie using Better Auth
 4. **Redirects** unauthenticated users to `/login`
 5. **Sets auth headers** on the request: `x-auth-user-id`, `x-auth-user-email`, `x-auth-user-role`, `x-auth-user-name`
 6. **Enforces RBAC** — users can only access routes matching their role: super_admin/admin → `/admin`, employee → `/employee`, business → `/business`, patient → `/patient`
@@ -319,8 +314,8 @@ The app supports **two authentication methods**:
 
 ```
 User → POST /api/auth/password/login {email, password, role}
-     → Supabase Auth signInWithPassword()
-     → Role checked against app_metadata.role
+     → Better Auth email/password sign in
+     → Role checked against user metadata
      → Session cookies set
      → Redirect to role dashboard
 ```
@@ -336,7 +331,7 @@ User → POST /api/auth/otp/request {phone, audience}
      → POST /api/auth/otp/verify {phone, otp, audience}
      → OTP hashed & compared (timing-safe)
      → If new user: returns needsOnboarding + token
-     → If existing user: Supabase session established
+     → If existing user: Session established
      → Redirect to role dashboard or onboarding
 ```
 
@@ -344,7 +339,7 @@ User → POST /api/auth/otp/request {phone, audience}
 
 ```
 POST /api/admin/bootstrap (requires x-bootstrap-key header matching ADMIN_BOOTSTRAP_KEY env var)
-    → Creates Supabase Auth user with admin role
+    → Creates auth user with admin role
     → Creates Admin record in Prisma DB
     → Returns credentials (one-time setup)
 ```
@@ -366,12 +361,12 @@ POST /api/admin/bootstrap (requires x-bootstrap-key header matching ADMIN_BOOTST
 - **API routes** — call `requireRole()`, `requireAdmin()`, `requireEmployeeFromRequest()`, etc. to verify auth headers
 - **Server components** — read auth headers from `headers()` to conditionally render UI
 
-**`resolveProfile(userId)`** — queries all 4 entity tables (Admin, Employee, Patient, Business) in parallel to determine which profile a Supabase user belongs to.
+**`resolveProfile(userId)`** — queries all 4 entity tables (Admin, Employee, Patient, Business) in parallel to determine which profile a user belongs to.
 
 ### 5. Database Layer (`src/lib/db.ts`)
 
 - Uses **Prisma 7.x** as the ORM with the **`@prisma/adapter-pg`** adapter
-- **PostgreSQL** hosted on Supabase (connection string via `DATABASE_URL` env var)
+- **PostgreSQL** hosted externally (connection string via `DATABASE_URL` env var)
 - Connection pooling via `pg.Pool` (max 10 connections, 30s idle timeout, 5s connect timeout)
 - **Singleton pattern** — Prisma client is cached on `globalThis` in development to survive hot reloads
 - SSL enforced: if `sslmode` is set in the connection URL, it's upgraded to `verify-full`
@@ -396,7 +391,7 @@ POST /api/admin/bootstrap (requires x-bootstrap-key header matching ADMIN_BOOTST
 | `PatientBusinessLink` | Patient-Business relationships | unique [patientId, businessId] |
 
 Key relationships:
-- Admin/Employee/Patient/Business all have a `userId` linking to their Supabase Auth user
+- Admin/Employee/Patient/Business all have a `userId` linking to their auth user
 - Employee belongs to a Branch
 - BusinessEmployee links to both Business and Patient
 - FamilyMember links Family to Patient with a role
@@ -435,18 +430,7 @@ PENDING → VERIFIED / EXPIRED / FAILED
 **Dev Mode:**
 - Hardcoded OTP `123456` (overridden by `FORCE_REAL_OTP=true` env var)
 
-### 9. Supabase Client Strategy (`src/lib/supabase/`)
-
-3 different Supabase clients for different contexts:
-
-| File | Context | Key | Purpose |
-|------|---------|-----|---------|
-| `admin.ts` | Server-side privileged ops | `SUPABASE_SERVICE_ROLE_KEY` | Bypasses RLS — admin bootstrap, user creation |
-| `client.ts` | Browser/client components | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client-side auth with RLS |
-| `server.ts` | Route Handlers & RSC | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Server-side auth with cookie management |
-| `middleware.ts` | Middleware/proxy | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Session validation at the edge |
-
-### 10. Frontend Component Architecture
+### 9. Frontend Component Architecture
 
 **Component Organization:**
 - `ui/` — shadcn/ui primitives (Button, Card, Dialog, Input, Select, Table, etc.)
@@ -465,7 +449,7 @@ PENDING → VERIFIED / EXPIRED / FAILED
 4. Client components handle mutations via `fetch()` to API routes
 5. API routes validate with Zod, check RBAC, execute Prisma operations
 
-### 11. Validation (`src/lib/validations/`)
+### 10. Validation (`src/lib/validations/`)
 
 All API inputs are validated using **Zod schemas** before processing:
 
@@ -475,7 +459,7 @@ All API inputs are validated using **Zod schemas** before processing:
 - `patient.ts` — Patient creation/update schemas
 - `utils.ts` — Shared validation helpers (phone, email, etc.)
 
-### 12. Style System
+### 11. Style System
 
 **Tailwind CSS v4** with **OKLCH color space** CSS custom properties:
 
@@ -487,17 +471,14 @@ All API inputs are validated using **Zod schemas** before processing:
 - Shadow scale: xs → sm → md → lg → xl
 - Theme switching via `next-themes`
 
-### 13. Environment Variables
+### 12. Environment Variables
 
 Key env vars (see `.env.example`):
 
 | Variable | Purpose |
 |----------|---------|
-| `DATABASE_URL` | PostgreSQL connection (pooled, via Supabase) |
+| `DATABASE_URL` | PostgreSQL connection (pooled) |
 | `DIRECT_URL` | Direct PostgreSQL connection (for Prisma migrations) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key (public) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (secret — bypasses RLS) |
 | `MSG91_AUTH_KEY` | MSG91 API auth key |
 | `MSG91_OTP_TEMPLATE_ID` | MSG91 OTP template ID |
 | `MSG91_SENDER_ID` | MSG91 sender ID |
@@ -505,7 +486,7 @@ Key env vars (see `.env.example`):
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seed admin credentials |
 | `FORCE_REAL_OTP` | Set to "true" to use real MSG91 OTP in development |
 
-### 14. Scripts
+### 13. Scripts
 
 | Command | Purpose |
 |---------|---------|
@@ -536,10 +517,10 @@ Key env vars (see `.env.example`):
 8. API hashes OTP, compares with timing-safe equal
 9. OtpSession status → VERIFIED
 10. API checks if Patient exists with this phone:
-    a. YES: Creates Supabase session, sets cookies
+    a. YES: Creates session, sets cookies
     b. NO: Returns { needsOnboarding: true, token: "..." }
 11. Proxy/middleware on next request:
-    - Validates Supabase session cookie
+    - Validates session cookie
     - Reads app_metadata.role = "patient"
     - Sets x-auth-user-id, x-auth-user-email, x-auth-user-role headers
     - Allows access to /patient/* routes
@@ -562,7 +543,7 @@ Key env vars (see `.env.example`):
     b. Validates input with Zod employee schema
     c. Checks email conflict across entities
     d. Generates unique employee code (e.g., "E7K3M9X")
-    e. Creates Supabase Auth user with employee role
+    e. Creates auth user with employee role
     f. Creates Employee record in Prisma DB
     g. Returns employee data + temporary password
 7. Frontend shows credentials dialog

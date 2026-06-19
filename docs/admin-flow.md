@@ -6,7 +6,7 @@
 flowchart TD
 	A[Bootstrap admin (one-time)] --> B{ADMIN_BOOTSTRAP_KEY valid?}
 	B -- No --> C[Return 403]
-	B -- Yes --> D[Create Supabase auth user
+	B -- Yes --> D[Create auth user
 role=super_admin]
 	D --> E[Create Admin profile in Prisma
 adminCode, name, phone, email, userId]
@@ -14,7 +14,7 @@ adminCode, name, phone, email, userId]
 
 	F --> G[POST /api/auth/password/login
 email + password + role=admin]
-	G --> H[Supabase signInWithPassword]
+	G --> H[Better Auth signInWithPassword]
 	H --> I{user app_metadata.role
 admin or super_admin?}
 	I -- No --> J[Return 403]
@@ -27,13 +27,13 @@ admin or super_admin?}
 
 ## Why We Store Admin Records
 
-We store a separate `Admin` profile in Prisma even though login uses Supabase credentials because:
+We store a separate `Admin` profile in Prisma even though login uses Better Auth because:
 
 - Operational identity: Admins approve employees and create branches, which needs a persistent domain record.
 - Auditability: Actions are tied to a real admin profile with stable IDs and metadata.
-- Role resolution: `resolveProfile()` maps a Supabase user to the correct app profile (`Admin`, `Employee`, etc.).
-- Business data: Admin details (name, phone, adminCode) are not part of Supabase auth metadata.
-- Separation of concerns: Supabase stores credentials + session, Prisma stores domain data.
+- Role resolution: `resolveProfile()` maps an auth user to the correct app profile (`Admin`, `Employee`, etc.).
+- Business data: Admin details (name, phone, adminCode) are not part of auth metadata.
+- Separation of concerns: Better Auth stores credentials + session, Prisma stores domain data.
 
 ## Key References
 
