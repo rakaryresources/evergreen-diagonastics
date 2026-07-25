@@ -16,21 +16,26 @@ enum InquiryStatus {
   CLOSED
 }
 
+enum CategoryType {
+  CLINIC
+  DIAGNOSTICS
+}
+
 // ============ BETTER AUTH TABLES ============
 
 model User {
-  id            String    @id
+  id            String   @id
   name          String?
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String   @unique
+  emailVerified Boolean  @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  sessions    Session[]
-  accounts    Account[]
+  sessions Session[]
+  accounts Account[]
 
-  admin       Admin?
+  admin Admin?
 }
 
 model Session {
@@ -96,7 +101,7 @@ model Admin {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([email])
@@ -110,7 +115,42 @@ model Doctor {
   specialty   String
   experience  String
   description String
+  hospital    String   @default("")
+  fee         Int      @default(0)
   image       String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([sortOrder])
+}
+
+// ============ CATEGORIES ============
+
+model TestCategory {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  type      CategoryType
+  sortOrder Int          @default(0)
+  isActive  Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([type])
+  @@index([isActive])
+  @@index([sortOrder])
+}
+
+// ============ MEDICINES ============
+
+model Medicine {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  price       Int      @default(0)
+  stock       Int      @default(0)
   isActive    Boolean  @default(true)
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
@@ -127,6 +167,7 @@ model Test {
   name      String
   details   String
   category  String   @default("General")
+  price     Int      @default(0)
   isActive  Boolean  @default(true)
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
@@ -136,6 +177,22 @@ model Test {
   @@index([sortOrder])
 }
 
+// ============ CONTACTS ============
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([email])
+}
+
 // ============ INQUIRIES ============
 
 model Inquiry {
@@ -143,6 +200,7 @@ model Inquiry {
   fullName         String
   phone            String
   email            String
+  membershipId     String?
   serviceInterest  String
   preferredChannel String
   preferredDate    DateTime?

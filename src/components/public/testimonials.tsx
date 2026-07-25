@@ -6,19 +6,19 @@ import { ChevronLeft, ChevronRight } from "@/components/ui/icons"
 export function Testimonials() {
   const testimonials = [
     {
-      quote: "This software has transformed the way our team works. The features are a game-changer!",
-      author: "Michel Course",
-      role: "Clutch Client"
+      quote: "I found a great cardiologist within minutes and got a callback the same day. The whole process was so smooth — no endless phone calls to clinics.",
+      author: "Rahul Sharma",
+      role: "Patient, Mumbai"
     },
     {
-      quote: "Specimen tracking and turnaround times have never been this transparent. Our clinic productivity has soared by 35%.",
-      author: "Dr. Elena Rostova",
-      role: "Lab Director, Apex Labs"
+      quote: "I needed a full-body checkup package and wasn't sure where to go. Evergreen Diagnostic & Polyclinic showed me all the options and their team called me back to confirm everything. Highly recommended!",
+      author: "Priya Menon",
+      role: "Patient, Bangalore"
     },
     {
-      quote: "The auto-alert feature via WhatsApp is what our patients love most. Booking to report delivery is completely automated.",
-      author: "Alan Chen",
-      role: "Operations Manager, CareFirst Clinic"
+      quote: "As a working professional, I barely have time to call around for appointments. Submitting an enquiry here and having someone follow up saved me hours of hassle.",
+      author: "Arjun Patel",
+      role: "Patient, Delhi"
     }
   ]
 
@@ -37,15 +37,15 @@ export function Testimonials() {
       <div className="max-w-[1360px] mx-auto px-6 md:px-8">
         
         {/* Dark green grid container */}
-        <div className="bg-[#22382E] border border-[#2D4A3D] rounded-3xl p-8 md:p-14 hover:shadow-[0_16px_40px_rgba(34,56,46,0.25)] transition-all duration-500 relative overflow-hidden testimonial-container">
+        <div className="bg-[#0078a3] border border-[#0a5a75] rounded-3xl p-8 md:p-14 hover:shadow-[0_16px_40px_rgba(34,56,46,0.25)] transition-all duration-500 relative overflow-hidden testimonial-container">
           
           {/* subtle decoration lights */}
           <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-emerald-500/10 blur-[100px] pointer-events-none"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-[#C4F853]/5 blur-[100px] pointer-events-none"></div>
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-[#e5a93b]/5 blur-[100px] pointer-events-none"></div>
           
           {/* Header Row */}
           <div className="flex items-center justify-between pb-6 relative z-10">
-            <h1 className="text-[#FAF8F5] text-lg md:text-xl font-bold tracking-[0.12em]">
+            <h1 className="text-[#f4f8fa] text-lg md:text-xl font-bold tracking-[0.12em]">
               Testimonials
             </h1>
             
@@ -54,14 +54,14 @@ export function Testimonials() {
               <button 
                 onClick={prevSlide}
                 aria-label="Previous Testimonial"
-                className="w-10 h-10 rounded-full border border-[#2D4A3D] flex items-center justify-center text-[#D1DDD3]/60 hover:text-[#FAF8F5] hover:border-[#FAF8F5] transition-all duration-300 cursor-pointer active:scale-95"
+                className="w-10 h-10 rounded-full border border-[#0a5a75] flex items-center justify-center text-[#D1DDD3]/60 hover:text-[#f4f8fa] hover:border-[#f4f8fa] transition-all duration-300 cursor-pointer active:scale-95"
               >
                 <ChevronLeft className="size-5" />
               </button>
               <button 
                 onClick={nextSlide}
                 aria-label="Next Testimonial"
-                className="w-10 h-10 rounded-full border border-[#2D4A3D] flex items-center justify-center text-[#D1DDD3]/60 hover:text-[#FAF8F5] hover:border-[#FAF8F5] transition-all duration-300 cursor-pointer active:scale-95"
+                className="w-10 h-10 rounded-full border border-[#0a5a75] flex items-center justify-center text-[#D1DDD3]/60 hover:text-[#f4f8fa] hover:border-[#f4f8fa] transition-all duration-300 cursor-pointer active:scale-95"
               >
                 <ChevronRight className="size-5" />
               </button>
@@ -69,7 +69,7 @@ export function Testimonials() {
           </div>
           
           {/* Divider */}
-          <div className="border-t border-[#2D4A3D]/40 mb-10 md:mb-14 relative z-10" />
+          <div className="border-t border-[#0a5a75]/40 mb-10 md:mb-14 relative z-10" />
           
           {/* Content Block */}
           <div className="relative z-10 min-h-[160px] md:min-h-[140px]">
@@ -80,7 +80,7 @@ export function Testimonials() {
             >
               {/* Quote Mark Column */}
               <div className="col-span-12 md:col-span-2">
-                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-12 h-12 md:w-16 md:h-16 text-[#A9DFBF]/20 select-none">
+                <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-12 h-12 md:w-16 md:h-16 text-[#7dd3fc]/20 select-none">
                   {/* Left quote */}
                   <path d="M12 48 L28 16 H36 L20 48 Z" />
                   {/* Right quote */}
@@ -94,10 +94,10 @@ export function Testimonials() {
                   {testimonials[activeIndex].quote}
                 </p>
                 <div className="space-y-1">
-                  <h4 className="text-[#FAF8F5] text-xs md:text-sm font-bold uppercase tracking-[0.1em]">
+                  <h4 className="text-[#f4f8fa] text-xs md:text-sm font-bold uppercase tracking-[0.1em]">
                     {testimonials[activeIndex].author}
                   </h4>
-                  <p className="text-[#A9DFBF]/70 text-[10px] md:text-xs font-semibold">
+                  <p className="text-[#7dd3fc]/70 text-[10px] md:text-xs font-semibold">
                     {testimonials[activeIndex].role}
                   </p>
                 </div>

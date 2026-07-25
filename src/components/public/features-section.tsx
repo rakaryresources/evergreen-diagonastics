@@ -10,7 +10,7 @@ export function FeaturesSection() {
         
         {/* Section Header */}
         <div className="text-center flex flex-col items-center mb-16 md:mb-20">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F2EB] border border-[#EBE7E0] text-[#827D72] text-[10px] font-bold tracking-wider uppercase mb-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f4f8fa] border border-[#e2ecf0] text-[#94a3b8] text-[10px] font-bold tracking-wider uppercase mb-4">
             Why Choose Us
           </div>
           <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 tracking-tight max-w-xl leading-tight">
@@ -25,21 +25,21 @@ export function FeaturesSection() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             
             {/* Card 1: Test Booking & Scheduling */}
-            <div className="bg-[#FAF8F5] border border-[#F0EDE8] rounded-3xl p-6 md:p-8 flex flex-col justify-between h-[380px] hover:shadow-lg hover:border-[#EBE7E0] transition-all duration-500 group relative overflow-hidden">
+            <div className="bg-[#f4f8fa] border border-[#e2ecf0] rounded-3xl p-6 md:p-8 flex flex-col justify-between h-[380px] hover:shadow-lg hover:border-[#e2ecf0] transition-all duration-500 group relative overflow-hidden">
               {/* Visual Diagram */}
               <div className="h-36 bg-transparent relative flex items-center justify-center overflow-hidden">
                 <svg className="w-full h-full" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                   {/* Test Tube on the left */}
                   <g transform="translate(35, 15)">
                     {/* Tube Stand/Base */}
-                    <rect x="-10" y="60" width="40" height="8" rx="2" fill="#EBE7E0" />
-                    <rect x="5" y="10" width="10" height="50" fill="#F0EDE8" opacity="0.5" />
+                    <rect x="-10" y="60" width="40" height="8" rx="2" fill="#e2ecf0" />
+                    <rect x="5" y="10" width="10" height="50" fill="#e2ecf0" opacity="0.5" />
                     
                     {/* Tube glass outline */}
-                    <path d="M 0 5 L 20 5 M 4 5 L 4 55 Q 4 65 10 65 Q 16 65 16 55 L 16 5" stroke="#827D72" strokeWidth="2" strokeLinecap="round" />
+                    <path d="M 0 5 L 20 5 M 4 5 L 4 55 Q 4 65 10 65 Q 16 65 16 55 L 16 5" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" />
                     
                     {/* Liquid inside the tube */}
-                    <path d="M 5 25 L 15 25 L 15 55 Q 15 63 10 63 Q 5 63 5 55 Z" fill="#527E53" fillOpacity="0.8" className="tube-liquid" />
+                    <path d="M 5 25 L 15 25 L 15 55 Q 15 63 10 63 Q 5 63 5 55 Z" fill="#0078a3" fillOpacity="0.8" className="tube-liquid" />
                     
                     {/* Bubbles in tube */}
                     <circle cx="8" cy="45" r="1.5" fill="white" opacity="0.6" className="bubble bubble-1" />
@@ -48,43 +48,43 @@ export function FeaturesSection() {
                   </g>
 
                   {/* Connecting flow line */}
-                  <path d="M 65 50 Q 100 30 120 45" stroke="#EBE7E0" strokeWidth="2.5" strokeDasharray="4, 4" fill="none" />
-                  <path d="M 65 50 Q 100 30 120 45" stroke="#527E53" strokeWidth="2.5" strokeDasharray="6, 18" fill="none" className="flow-line-booking" />
+                  <path d="M 65 50 Q 100 30 120 45" stroke="#e2ecf0" strokeWidth="2.5" strokeDasharray="4, 4" fill="none" />
+                  <path d="M 65 50 Q 100 30 120 45" stroke="#0078a3" strokeWidth="2.5" strokeDasharray="6, 18" fill="none" className="flow-line-booking" />
 
                   {/* Calendar on the right */}
                   <g transform="translate(125, 20)">
                     {/* Calendar body */}
-                    <rect x="0" y="0" width="45" height="50" rx="6" fill="white" stroke="#F0EDE8" strokeWidth="2" />
+                    <rect x="0" y="0" width="45" height="50" rx="6" fill="white" stroke="#e2ecf0" strokeWidth="2" />
                     {/* Calendar header bar */}
-                    <path d="M 0 6 Q 0 0 6 0 L 39 0 Q 45 0 45 6 L 45 14 L 0 14 Z" fill="#527E53" />
+                    <path d="M 0 6 Q 0 0 6 0 L 39 0 Q 45 0 45 6 L 45 14 L 0 14 Z" fill="#0078a3" />
                     {/* Calendar rings */}
-                    <rect x="8" y="-4" width="4" height="6" rx="1" fill="#827D72" />
-                    <rect x="33" y="-4" width="4" height="6" rx="1" fill="#827D72" />
+                    <rect x="8" y="-4" width="4" height="6" rx="1" fill="#94a3b8" />
+                    <rect x="33" y="-4" width="4" height="6" rx="1" fill="#94a3b8" />
                     
                     {/* Calendar Grid (dots) */}
-                    <circle cx="10" cy="22" r="1.5" fill="#EBE7E0" />
-                    <circle cx="18" cy="22" r="1.5" fill="#EBE7E0" />
-                    <circle cx="26" cy="22" r="1.5" fill="#EBE7E0" />
-                    <circle cx="34" cy="22" r="1.5" fill="#EBE7E0" />
+                    <circle cx="10" cy="22" r="1.5" fill="#e2ecf0" />
+                    <circle cx="18" cy="22" r="1.5" fill="#e2ecf0" />
+                    <circle cx="26" cy="22" r="1.5" fill="#e2ecf0" />
+                    <circle cx="34" cy="22" r="1.5" fill="#e2ecf0" />
                     
-                    <circle cx="10" cy="30" r="1.5" fill="#EBE7E0" />
-                    <circle cx="18" cy="30" r="1.5" fill="#EBE7E0" />
+                    <circle cx="10" cy="30" r="1.5" fill="#e2ecf0" />
+                    <circle cx="18" cy="30" r="1.5" fill="#e2ecf0" />
                     {/* Selected Date */}
-                    <circle cx="26" cy="30" r="4.5" fill="#527E53" className="calendar-selected-bg" />
+                    <circle cx="26" cy="30" r="4.5" fill="#0078a3" className="calendar-selected-bg" />
                     <circle cx="26" cy="30" r="1.5" fill="white" />
-                    <circle cx="34" cy="30" r="1.5" fill="#EBE7E0" />
+                    <circle cx="34" cy="30" r="1.5" fill="#e2ecf0" />
 
-                    <circle cx="10" cy="38" r="1.5" fill="#EBE7E0" />
-                    <circle cx="18" cy="38" r="1.5" fill="#EBE7E0" />
-                    <circle cx="26" cy="38" r="1.5" fill="#EBE7E0" />
-                    <circle cx="34" cy="38" r="1.5" fill="#EBE7E0" />
+                    <circle cx="10" cy="38" r="1.5" fill="#e2ecf0" />
+                    <circle cx="18" cy="38" r="1.5" fill="#e2ecf0" />
+                    <circle cx="26" cy="38" r="1.5" fill="#e2ecf0" />
+                    <circle cx="34" cy="38" r="1.5" fill="#e2ecf0" />
                   </g>
                 </svg>
               </div>
 
               {/* Text Info */}
               <div className="space-y-2 mt-6">
-                <h3 className="text-base font-bold text-neutral-900 group-hover:text-[#527E53] transition-colors duration-300">
+                <h3 className="text-base font-bold text-neutral-900 group-hover:text-[#0078a3] transition-colors duration-300">
                   Test Booking & Scheduling
                 </h3>
                 <p className="text-xs text-neutral-500/90 leading-relaxed">
@@ -94,70 +94,70 @@ export function FeaturesSection() {
             </div>
 
             {/* Card 2: Real-Time Lab Reports */}
-            <div className="bg-[#FAF8F5] border border-[#F0EDE8] rounded-3xl p-6 md:p-8 flex flex-col justify-between h-[380px] hover:shadow-lg hover:border-[#EBE7E0] transition-all duration-500 group relative overflow-hidden">
+            <div className="bg-[#f4f8fa] border border-[#e2ecf0] rounded-3xl p-6 md:p-8 flex flex-col justify-between h-[380px] hover:shadow-lg hover:border-[#e2ecf0] transition-all duration-500 group relative overflow-hidden">
               {/* Visual Diagram */}
               <div className="h-36 bg-transparent relative flex items-center justify-center">
                 <svg className="w-full h-full" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                   {/* DNA Helix on the left representing analysis */}
                   <g transform="translate(30, 10)">
-                    <path d="M 5 5 Q 15 20 25 35 T 5 65 T 25 80" stroke="#827D72" strokeWidth="1.5" strokeOpacity="0.3" fill="none" />
-                    <path d="M 25 5 Q 15 20 5 35 T 25 65 T 5 80" stroke="#527E53" strokeWidth="1.5" strokeOpacity="0.4" fill="none" />
+                    <path d="M 5 5 Q 15 20 25 35 T 5 65 T 25 80" stroke="#94a3b8" strokeWidth="1.5" strokeOpacity="0.3" fill="none" />
+                    <path d="M 25 5 Q 15 20 5 35 T 25 65 T 5 80" stroke="#0078a3" strokeWidth="1.5" strokeOpacity="0.4" fill="none" />
                     
-                    <line x1="9" y1="15" x2="21" y2="15" stroke="#827D72" strokeWidth="1" strokeOpacity="0.5" />
-                    <line x1="15" y1="35" x2="15" y2="35" stroke="#827D72" strokeWidth="1" strokeOpacity="0.5" />
-                    <line x1="8" y1="55" x2="22" y2="55" stroke="#827D72" strokeWidth="1" strokeOpacity="0.5" />
-                    <line x1="18" y1="70" x2="12" y2="70" stroke="#827D72" strokeWidth="1" strokeOpacity="0.5" />
+                    <line x1="9" y1="15" x2="21" y2="15" stroke="#94a3b8" strokeWidth="1" strokeOpacity="0.5" />
+                    <line x1="15" y1="35" x2="15" y2="35" stroke="#94a3b8" strokeWidth="1" strokeOpacity="0.5" />
+                    <line x1="8" y1="55" x2="22" y2="55" stroke="#94a3b8" strokeWidth="1" strokeOpacity="0.5" />
+                    <line x1="18" y1="70" x2="12" y2="70" stroke="#94a3b8" strokeWidth="1" strokeOpacity="0.5" />
 
-                    <circle cx="9" cy="15" r="2.5" fill="#827D72" className="dna-node" />
-                    <circle cx="21" cy="15" r="2.5" fill="#527E53" className="dna-node" />
-                    <circle cx="15" cy="35" r="2.5" fill="#527E53" className="dna-node" />
-                    <circle cx="8" cy="55" r="2.5" fill="#827D72" className="dna-node" />
-                    <circle cx="22" cy="55" r="2.5" fill="#527E53" className="dna-node" />
+                    <circle cx="9" cy="15" r="2.5" fill="#94a3b8" className="dna-node" />
+                    <circle cx="21" cy="15" r="2.5" fill="#0078a3" className="dna-node" />
+                    <circle cx="15" cy="35" r="2.5" fill="#0078a3" className="dna-node" />
+                    <circle cx="8" cy="55" r="2.5" fill="#94a3b8" className="dna-node" />
+                    <circle cx="22" cy="55" r="2.5" fill="#0078a3" className="dna-node" />
                   </g>
 
                   {/* Scanner flow line or pulse */}
-                  <path d="M 65 50 L 115 50" stroke="#EBE7E0" strokeWidth="2" strokeDasharray="3, 3" />
-                  <path d="M 65 50 L 115 50" stroke="#527E53" strokeWidth="2" strokeDasharray="5, 10" className="flow-line-report" />
+                  <path d="M 65 50 L 115 50" stroke="#e2ecf0" strokeWidth="2" strokeDasharray="3, 3" />
+                  <path d="M 65 50 L 115 50" stroke="#0078a3" strokeWidth="2" strokeDasharray="5, 10" className="flow-line-report" />
 
                   {/* Report Document on the right */}
                   <g transform="translate(120, 15)">
                     {/* Page background */}
-                    <rect x="0" y="0" width="50" height="65" rx="4" fill="white" stroke="#F0EDE8" strokeWidth="2" />
+                    <rect x="0" y="0" width="50" height="65" rx="4" fill="white" stroke="#e2ecf0" strokeWidth="2" />
                     
                     {/* Title header indicator */}
-                    <rect x="6" y="8" width="22" height="4" rx="1" fill="#827D72" opacity="0.6" />
+                    <rect x="6" y="8" width="22" height="4" rx="1" fill="#94a3b8" opacity="0.6" />
                     {/* Biohazard/Medical cross symbol icon */}
-                    <path d="M 38 6 L 42 6 M 40 4 L 40 8" stroke="#527E53" strokeWidth="1.5" strokeLinecap="round" />
+                    <path d="M 38 6 L 42 6 M 40 4 L 40 8" stroke="#0078a3" strokeWidth="1.5" strokeLinecap="round" />
                     
                     {/* Report lines */}
-                    <rect x="6" y="18" width="38" height="2" rx="0.5" fill="#EBE7E0" />
-                    <rect x="6" y="24" width="38" height="2" rx="0.5" fill="#EBE7E0" />
+                    <rect x="6" y="18" width="38" height="2" rx="0.5" fill="#e2ecf0" />
+                    <rect x="6" y="24" width="38" height="2" rx="0.5" fill="#e2ecf0" />
                     
                     {/* Specific Test Results (like rows) */}
-                    <rect x="6" y="32" width="20" height="2.5" rx="0.5" fill="#EBE7E0" />
-                    <circle cx="40" cy="33" r="2.5" fill="#527E53" className="report-dot-ok" />
+                    <rect x="6" y="32" width="20" height="2.5" rx="0.5" fill="#e2ecf0" />
+                    <circle cx="40" cy="33" r="2.5" fill="#0078a3" className="report-dot-ok" />
 
-                    <rect x="6" y="40" width="25" height="2.5" rx="0.5" fill="#EBE7E0" />
-                    <circle cx="40" cy="41" r="2.5" fill="#527E53" className="report-dot-ok" />
+                    <rect x="6" y="40" width="25" height="2.5" rx="0.5" fill="#e2ecf0" />
+                    <circle cx="40" cy="41" r="2.5" fill="#0078a3" className="report-dot-ok" />
                     
-                    <rect x="6" y="48" width="18" height="2.5" rx="0.5" fill="#EBE7E0" />
-                    <circle cx="40" cy="49" r="2.5" fill="#527E53" className="report-dot-ok" />
+                    <rect x="6" y="48" width="18" height="2.5" rx="0.5" fill="#e2ecf0" />
+                    <circle cx="40" cy="49" r="2.5" fill="#0078a3" className="report-dot-ok" />
 
                     {/* Verified Stamp Badge */}
                     <g transform="translate(28, 44) scale(0.7)" className="verified-stamp">
-                      <circle cx="10" cy="10" r="9" fill="none" stroke="#527E53" strokeWidth="1.5" strokeDasharray="3, 1" />
-                      <path d="M 6 10 L 9 13 L 14 7" stroke="#527E53" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                      <circle cx="10" cy="10" r="9" fill="none" stroke="#0078a3" strokeWidth="1.5" strokeDasharray="3, 1" />
+                      <path d="M 6 10 L 9 13 L 14 7" stroke="#0078a3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
                     </g>
 
                     {/* Secure Green scanning overlay */}
-                    <line x1="2" y1="5" x2="48" y2="5" stroke="#527E53" strokeWidth="1.5" opacity="0" className="scanner-beam" />
+                    <line x1="2" y1="5" x2="48" y2="5" stroke="#0078a3" strokeWidth="1.5" opacity="0" className="scanner-beam" />
                   </g>
                 </svg>
               </div>
 
               {/* Text Info */}
               <div className="space-y-2 mt-6">
-                <h3 className="text-base font-bold text-neutral-900 group-hover:text-[#527E53] transition-colors duration-300">
+                <h3 className="text-base font-bold text-neutral-900 group-hover:text-[#0078a3] transition-colors duration-300">
                   Real-Time Lab Reports
                 </h3>
                 <p className="text-xs text-neutral-500/90 leading-relaxed">
@@ -167,55 +167,55 @@ export function FeaturesSection() {
             </div>
 
             {/* Card 3: Doctor Consultations */}
-            <div className="bg-[#FAF8F5] border border-[#F0EDE8] rounded-3xl p-6 md:p-8 flex flex-col justify-between h-[380px] hover:shadow-lg hover:border-[#EBE7E0] transition-all duration-500 group relative overflow-hidden">
+            <div className="bg-[#f4f8fa] border border-[#e2ecf0] rounded-3xl p-6 md:p-8 flex flex-col justify-between h-[380px] hover:shadow-lg hover:border-[#e2ecf0] transition-all duration-500 group relative overflow-hidden">
               {/* Visual Diagram */}
               <div className="h-36 bg-transparent relative flex items-center justify-center">
                 <svg className="w-full h-full" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                   {/* Mobile Video Call Frame */}
                   <g transform="translate(75, 10)">
                     {/* Phone Body */}
-                    <rect x="0" y="0" width="50" height="80" rx="8" fill="white" stroke="#F0EDE8" strokeWidth="2.5" />
+                    <rect x="0" y="0" width="50" height="80" rx="8" fill="white" stroke="#e2ecf0" strokeWidth="2.5" />
                     {/* Speaker/Camera notch */}
-                    <rect x="18" y="4" width="14" height="3" rx="1.5" fill="#EBE7E0" />
+                    <rect x="18" y="4" width="14" height="3" rx="1.5" fill="#e2ecf0" />
                     {/* Home indicator bar */}
-                    <rect x="17" y="74" width="16" height="2" rx="1" fill="#EBE7E0" />
+                    <rect x="17" y="74" width="16" height="2" rx="1" fill="#e2ecf0" />
 
                     {/* Screen background */}
-                    <rect x="4" y="10" width="42" height="60" rx="4" fill="#FAF8F5" />
+                    <rect x="4" y="10" width="42" height="60" rx="4" fill="#f4f8fa" />
                     
                     {/* Doctor Avatar Profile */}
-                    <path d="M 8 70 C 8 52, 34 52, 34 70 Z" fill="#827D72" opacity="0.3" />
+                    <path d="M 8 70 C 8 52, 34 52, 34 70 Z" fill="#94a3b8" opacity="0.3" />
                     <path d="M 12 70 L 17 56 L 25 64 L 25 70 Z" fill="white" />
                     <path d="M 30 70 L 25 56 L 17 64 L 17 70 Z" fill="white" />
                     
                     {/* Doctor collar green neckwear */}
-                    <path d="M 17 56 L 25 56 L 21 62 Z" fill="#527E53" />
+                    <path d="M 17 56 L 25 56 L 21 62 Z" fill="#0078a3" />
                     {/* Doctor Head */}
-                    <circle cx="21" cy="42" r="9" fill="#827D72" opacity="0.4" />
+                    <circle cx="21" cy="42" r="9" fill="#94a3b8" opacity="0.4" />
                     {/* Stethoscope */}
-                    <path d="M 15 48 C 15 54, 27 54, 27 48" stroke="#527E53" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-                    <line x1="21" y1="53" x2="21" y2="58" stroke="#527E53" strokeWidth="1.5" />
-                    <circle cx="21" cy="60" r="1.5" fill="#527E53" />
+                    <path d="M 15 48 C 15 54, 27 54, 27 48" stroke="#0078a3" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+                    <line x1="21" y1="53" x2="21" y2="58" stroke="#0078a3" strokeWidth="1.5" />
+                    <circle cx="21" cy="60" r="1.5" fill="#0078a3" />
 
                     {/* Call Pulse Signal */}
-                    <circle cx="40" cy="16" r="3" fill="#527E53" className="call-live-dot" />
-                    <circle cx="40" cy="16" r="6" fill="none" stroke="#527E53" strokeWidth="1" className="call-live-ping" />
+                    <circle cx="40" cy="16" r="3" fill="#0078a3" className="call-live-dot" />
+                    <circle cx="40" cy="16" r="6" fill="none" stroke="#0078a3" strokeWidth="1" className="call-live-ping" />
                   </g>
 
                   {/* Chat/Consultation Bubble Left */}
                   <g transform="translate(15, 20)" className="chat-bubble chat-left">
-                    <rect x="0" y="0" width="50" height="22" rx="6" fill="#FAF8F5" stroke="#F0EDE8" strokeWidth="1.5" />
-                    <path d="M 45 22 L 50 27 L 48 22 Z" fill="#FAF8F5" stroke="#F0EDE8" strokeWidth="1.5" />
-                    <path d="M 44 21.5 L 48 21.5" stroke="#FAF8F5" strokeWidth="2" />
+                    <rect x="0" y="0" width="50" height="22" rx="6" fill="#f4f8fa" stroke="#e2ecf0" strokeWidth="1.5" />
+                    <path d="M 45 22 L 50 27 L 48 22 Z" fill="#f4f8fa" stroke="#e2ecf0" strokeWidth="1.5" />
+                    <path d="M 44 21.5 L 48 21.5" stroke="#f4f8fa" strokeWidth="2" />
                     
-                    <circle cx="10" cy="11" r="2.5" fill="#527E53" />
-                    <rect x="16" y="9" width="24" height="4" rx="1" fill="#827D72" opacity="0.5" />
+                    <circle cx="10" cy="11" r="2.5" fill="#0078a3" />
+                    <rect x="16" y="9" width="24" height="4" rx="1" fill="#94a3b8" opacity="0.5" />
                   </g>
 
                   {/* Chat/Consultation Bubble Right */}
                   <g transform="translate(135, 45)" className="chat-bubble chat-right">
-                    <rect x="0" y="0" width="50" height="22" rx="6" fill="#527E53" />
-                    <path d="M 5 22 L 0 27 L 2 22 Z" fill="#527E53" />
+                    <rect x="0" y="0" width="50" height="22" rx="6" fill="#0078a3" />
+                    <path d="M 5 22 L 0 27 L 2 22 Z" fill="#0078a3" />
                     
                     <path d="M 12 11 L 18 14 L 26 8" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
                     <rect x="32" y="9" width="10" height="4" rx="1" fill="white" opacity="0.8" />
@@ -225,7 +225,7 @@ export function FeaturesSection() {
 
               {/* Text Info */}
               <div className="space-y-2 mt-6">
-                <h3 className="text-base font-bold text-neutral-900 group-hover:text-[#527E53] transition-colors duration-300">
+                <h3 className="text-base font-bold text-neutral-900 group-hover:text-[#0078a3] transition-colors duration-300">
                   Doctor Consultations
                 </h3>
                 <p className="text-xs text-neutral-500/90 leading-relaxed">
@@ -240,10 +240,10 @@ export function FeaturesSection() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Card 4: Online Bills & Invoicing */}
-            <div className="bg-[#22382E] border border-[#2D4A3D] rounded-3xl p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center h-auto md:h-[380px] hover:shadow-[0_12px_30px_rgba(34,56,46,0.35)] hover:border-[#3D6452] transition-all duration-500 group relative overflow-hidden">
+            <div className="bg-[#0078a3] border border-[#0a5a75] rounded-3xl p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center h-auto md:h-[380px] hover:shadow-[0_12px_30px_rgba(34,56,46,0.35)] hover:border-[#3D6452] transition-all duration-500 group relative overflow-hidden">
               {/* Text side */}
               <div className="space-y-3 md:col-span-5">
-                <h3 className="text-lg font-bold text-[#FAF8F5] group-hover:text-[#A9DFBF] transition-colors duration-300">
+                <h3 className="text-lg font-bold text-[#f4f8fa] group-hover:text-[#7dd3fc] transition-colors duration-300">
                   Online Bills & Smart Invoicing
                 </h3>
                 <p className="text-xs text-[#D1DDD3]/90 leading-relaxed">
@@ -257,7 +257,7 @@ export function FeaturesSection() {
                   <defs>
                     <linearGradient id="card-grad" x1="0" y1="0" x2="1" y2="1">
                       <stop offset="0%" stopColor="#3D6452" />
-                      <stop offset="50%" stopColor="#2D4A3D" />
+                      <stop offset="50%" stopColor="#0a5a75" />
                       <stop offset="100%" stopColor="#1F352A" />
                     </linearGradient>
                     <filter id="invoice-shadow" x="-10%" y="-10%" width="120%" height="120%">
@@ -269,48 +269,48 @@ export function FeaturesSection() {
                   <g transform="translate(15, 12)">
                     <g className="invoice-doc">
                       {/* Invoice paper background */}
-                      <rect x="0" y="0" width="80" height="76" rx="6" fill="#FAF8F5" filter="url(#invoice-shadow)" />
+                      <rect x="0" y="0" width="80" height="76" rx="6" fill="#f4f8fa" filter="url(#invoice-shadow)" />
                       
                       {/* Medical cross/logo */}
-                      <circle cx="12" cy="14" r="3.2" fill="#527E53" />
+                      <circle cx="12" cy="14" r="3.2" fill="#0078a3" />
                       <path d="M 12 11.5 L 12 16.5 M 9.5 14 L 14.5 14" stroke="white" strokeWidth="0.8" />
                       
                       {/* Header Text */}
-                      <text x="18" y="16" fill="#22382E" fontSize="5.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.4">INVOICE</text>
+                      <text x="18" y="16" fill="#0078a3" fontSize="5.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.4">INVOICE</text>
                       
                       {/* Barcode representation */}
                       <g opacity="0.6">
-                        <rect x="62" y="11" width="1" height="6" fill="#827D72" />
-                        <rect x="64" y="11" width="2" height="6" fill="#827D72" />
-                        <rect x="67" y="11" width="0.8" height="6" fill="#827D72" />
-                        <rect x="69" y="11" width="1.5" height="6" fill="#827D72" />
-                        <rect x="71" y="11" width="0.8" height="6" fill="#827D72" />
-                        <rect x="73" y="11" width="1.2" height="6" fill="#827D72" />
+                        <rect x="62" y="11" width="1" height="6" fill="#94a3b8" />
+                        <rect x="64" y="11" width="2" height="6" fill="#94a3b8" />
+                        <rect x="67" y="11" width="0.8" height="6" fill="#94a3b8" />
+                        <rect x="69" y="11" width="1.5" height="6" fill="#94a3b8" />
+                        <rect x="71" y="11" width="0.8" height="6" fill="#94a3b8" />
+                        <rect x="73" y="11" width="1.2" height="6" fill="#94a3b8" />
                       </g>
 
                       {/* Header divider */}
-                      <line x1="8" y1="22" x2="72" y2="22" stroke="#EBE7E0" strokeWidth="0.8" />
+                      <line x1="8" y1="22" x2="72" y2="22" stroke="#e2ecf0" strokeWidth="0.8" />
 
                       {/* Line Item 1: Blood Panel */}
-                      <text x="8" y="32" fill="#827D72" fontSize="4" fontWeight="bold" fontFamily="sans-serif">Lab Diagnostics</text>
-                      <text x="72" y="32" fill="#22382E" fontSize="4" fontWeight="bold" textAnchor="end" fontFamily="sans-serif">$120.00</text>
+                      <text x="8" y="32" fill="#94a3b8" fontSize="4" fontWeight="bold" fontFamily="sans-serif">Lab Diagnostics</text>
+                      <text x="72" y="32" fill="#0078a3" fontSize="4" fontWeight="bold" textAnchor="end" fontFamily="sans-serif">$120.00</text>
 
                       {/* Line Item 2: Insurance Claim */}
-                      <text x="8" y="42" fill="#527E53" fontSize="3.8" fontWeight="extrabold" fontFamily="sans-serif">Insurance Claim</text>
-                      <text x="72" y="42" fill="#527E53" fontSize="3.8" fontWeight="extrabold" textAnchor="end" fontFamily="sans-serif">-$100.00</text>
+                      <text x="8" y="42" fill="#0078a3" fontSize="3.8" fontWeight="extrabold" fontFamily="sans-serif">Insurance Claim</text>
+                      <text x="72" y="42" fill="#0078a3" fontSize="3.8" fontWeight="extrabold" textAnchor="end" fontFamily="sans-serif">-$100.00</text>
 
                       {/* Dashed divider */}
-                      <line x1="8" y1="48" x2="72" y2="48" stroke="#EBE7E0" strokeWidth="0.6" strokeDasharray="1.5, 1" />
+                      <line x1="8" y1="48" x2="72" y2="48" stroke="#e2ecf0" strokeWidth="0.6" strokeDasharray="1.5, 1" />
 
                       {/* Total Due */}
-                      <text x="8" y="56" fill="#22382E" fontSize="4.5" fontWeight="950" fontFamily="sans-serif">Total Due</text>
-                      <text x="72" y="56" fill="#22382E" fontSize="4.5" fontWeight="950" textAnchor="end" fontFamily="sans-serif">$20.00</text>
+                      <text x="8" y="56" fill="#0078a3" fontSize="4.5" fontWeight="950" fontFamily="sans-serif">Total Due</text>
+                      <text x="72" y="56" fill="#0078a3" fontSize="4.5" fontWeight="950" textAnchor="end" fontFamily="sans-serif">$20.00</text>
 
                       {/* PAID Stamp overlay */}
                       <g transform="translate(40, 42)">
                         <g className="invoice-paid-stamp">
-                          <rect x="-18" y="-7" width="36" height="14" rx="2.5" fill="none" stroke="#527E53" strokeWidth="1.5" />
-                          <text x="0" y="3.5" fill="#527E53" fontSize="7.2" fontWeight="950" textAnchor="middle" fontFamily="sans-serif" letterSpacing="0.8">PAID</text>
+                          <rect x="-18" y="-7" width="36" height="14" rx="2.5" fill="none" stroke="#0078a3" strokeWidth="1.5" />
+                          <text x="0" y="3.5" fill="#0078a3" fontSize="7.2" fontWeight="950" textAnchor="middle" fontFamily="sans-serif" letterSpacing="0.8">PAID</text>
                         </g>
                       </g>
                     </g>
@@ -321,19 +321,19 @@ export function FeaturesSection() {
                     <g className="credit-card">
                       <rect x="0" y="0" width="75" height="46" rx="5" fill="url(#card-grad)" filter="url(#invoice-shadow)" />
                       {/* Gold Chip */}
-                      <rect x="8" y="8" width="10" height="8" rx="1.5" fill="#A9DFBF" fillOpacity="0.4" stroke="#FAF8F5" strokeWidth="0.5" strokeOpacity="0.5" />
+                      <rect x="8" y="8" width="10" height="8" rx="1.5" fill="#7dd3fc" fillOpacity="0.4" stroke="#f4f8fa" strokeWidth="0.5" strokeOpacity="0.5" />
                       
                       {/* Logo Details */}
-                      <circle cx="60" cy="12" r="4.5" fill="#A9DFBF" fillOpacity="0.45" />
-                      <circle cx="65" cy="12" r="4.5" fill="#FAF8F5" fillOpacity="0.3" />
+                      <circle cx="60" cy="12" r="4.5" fill="#7dd3fc" fillOpacity="0.45" />
+                      <circle cx="65" cy="12" r="4.5" fill="#f4f8fa" fillOpacity="0.3" />
 
                       {/* Card Number dots */}
-                      <text x="8" y="27" fill="#FAF8F5" fillOpacity="0.75" fontSize="4.2" fontWeight="bold" fontFamily="monospace" letterSpacing="0.8">•••• •••• •••• 4321</text>
+                      <text x="8" y="27" fill="#f4f8fa" fillOpacity="0.75" fontSize="4.2" fontWeight="bold" fontFamily="monospace" letterSpacing="0.8">•••• •••• •••• 4321</text>
                       
                       {/* Exp / Visa styling */}
-                      <text x="8" y="38" fill="#FAF8F5" fillOpacity="0.4" fontSize="3" fontWeight="bold" fontFamily="sans-serif">VAL THRU</text>
-                      <text x="23" y="38" fill="#FAF8F5" fillOpacity="0.6" fontSize="3" fontWeight="bold" fontFamily="sans-serif">12/29</text>
-                      <text x="67" y="38" fill="#FAF8F5" fillOpacity="0.55" fontSize="3.5" fontWeight="black" fontFamily="sans-serif" fontStyle="italic" textAnchor="end">VISA</text>
+                      <text x="8" y="38" fill="#f4f8fa" fillOpacity="0.4" fontSize="3" fontWeight="bold" fontFamily="sans-serif">VAL THRU</text>
+                      <text x="23" y="38" fill="#f4f8fa" fillOpacity="0.6" fontSize="3" fontWeight="bold" fontFamily="sans-serif">12/29</text>
+                      <text x="67" y="38" fill="#f4f8fa" fillOpacity="0.55" fontSize="3.5" fontWeight="black" fontFamily="sans-serif" fontStyle="italic" textAnchor="end">VISA</text>
                     </g>
                   </g>
 
@@ -343,15 +343,15 @@ export function FeaturesSection() {
                       <rect x="0" y="0" width="75" height="20" rx="5" className="pay-button-bg" />
                       
                       {/* Text 1: Pay Securely */}
-                      <text x="37.5" y="12" fill="#22382E" fontSize="4.5" fontWeight="900" textAnchor="middle" fontFamily="sans-serif" className="btn-txt-pay" letterSpacing="0.2">PAY SECURELY</text>
+                      <text x="37.5" y="12" fill="#0078a3" fontSize="4.5" fontWeight="900" textAnchor="middle" fontFamily="sans-serif" className="btn-txt-pay" letterSpacing="0.2">PAY SECURELY</text>
                       
                       {/* Text 2: Processing */}
-                      <text x="37.5" y="12" fill="#FAF8F5" fontSize="4.5" fontWeight="900" textAnchor="middle" fontFamily="sans-serif" className="btn-txt-proc" letterSpacing="0.2">PROCESSING...</text>
+                      <text x="37.5" y="12" fill="#f4f8fa" fontSize="4.5" fontWeight="900" textAnchor="middle" fontFamily="sans-serif" className="btn-txt-proc" letterSpacing="0.2">PROCESSING...</text>
                       
                       {/* Text 3: Success */}
                       <g className="btn-txt-succ">
                         <circle cx="21" cy="9.5" r="4.5" fill="white" />
-                        <path d="M 18.5 9.5 L 20 11 L 23.5 7.5" stroke="#527E53" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                        <path d="M 18.5 9.5 L 20 11 L 23.5 7.5" stroke="#0078a3" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
                         <text x="49" y="11.5" fill="white" fontSize="4.5" fontWeight="900" textAnchor="middle" fontFamily="sans-serif" letterSpacing="0.2">SUCCESS</text>
                       </g>
                     </g>
@@ -361,7 +361,7 @@ export function FeaturesSection() {
             </div>
 
             {/* Card 5: Live Queue Management */}
-            <div className="bg-[#FAF8F5] border border-[#F0EDE8] rounded-3xl p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center h-auto md:h-[380px] hover:shadow-lg hover:border-[#EBE7E0] transition-all duration-500 group relative overflow-hidden">
+            <div className="bg-[#f4f8fa] border border-[#e2ecf0] rounded-3xl p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-center h-auto md:h-[380px] hover:shadow-lg hover:border-[#e2ecf0] transition-all duration-500 group relative overflow-hidden">
               {/* Graphic side (rendered first on desktop) */}
               <div className="md:col-span-7 w-full h-[260px] flex items-center justify-center relative overflow-hidden order-2 md:order-1">
                 <svg className="w-full max-w-[480px] h-full" viewBox="0 0 200 88" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -369,114 +369,114 @@ export function FeaturesSection() {
                   {/* Left Column: Waiting Queue List */}
                   <g transform="translate(6, 10)">
                     {/* Header for list */}
-                    <text x="0" y="8" fill="#827D72" fillOpacity="0.8" fontSize="6" fontWeight="bold" letterSpacing="0.8" fontFamily="sans-serif">WAITING LIST</text>
+                    <text x="0" y="8" fill="#94a3b8" fillOpacity="0.8" fontSize="6" fontWeight="bold" letterSpacing="0.8" fontFamily="sans-serif">WAITING LIST</text>
                     
                     {/* Queue Card 1 (T-106: ~5m wait) */}
                     <g transform="translate(0, 14)">
                       <g className="queue-card-1">
-                        <rect x="0" y="0" width="46" height="18" rx="4" fill="white" stroke="#EBE7E0" strokeWidth="1" className="shadow-sm" />
-                        <circle cx="6" cy="9" r="1.5" fill="#827D72" fillOpacity="0.6" />
-                        <text x="12" y="11.5" fill="#22382E" fontSize="7" fontWeight="bold" fontFamily="sans-serif">T-106</text>
+                        <rect x="0" y="0" width="46" height="18" rx="4" fill="white" stroke="#e2ecf0" strokeWidth="1" className="shadow-sm" />
+                        <circle cx="6" cy="9" r="1.5" fill="#94a3b8" fillOpacity="0.6" />
+                        <text x="12" y="11.5" fill="#0078a3" fontSize="7" fontWeight="bold" fontFamily="sans-serif">T-106</text>
                         {/* Time badge */}
-                        <rect x="28" y="5" width="14" height="8" rx="2" fill="#F5F2EB" />
-                        <text x="35" y="11" fill="#827D72" fontSize="4.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">~5m</text>
+                        <rect x="28" y="5" width="14" height="8" rx="2" fill="#f4f8fa" />
+                        <text x="35" y="11" fill="#94a3b8" fontSize="4.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">~5m</text>
                       </g>
                     </g>
                     
                     {/* Queue Card 2 (T-107: ~10m wait) */}
                     <g transform="translate(0, 36)">
                       <g className="queue-card-2">
-                        <rect x="0" y="0" width="46" height="18" rx="4" fill="white" stroke="#F0EDE8" strokeWidth="1" />
-                        <circle cx="6" cy="9" r="1.5" fill="#827D72" fillOpacity="0.4" />
-                        <text x="12" y="11.5" fill="#827D72" fontSize="7" fontWeight="bold" fontFamily="sans-serif">T-107</text>
+                        <rect x="0" y="0" width="46" height="18" rx="4" fill="white" stroke="#e2ecf0" strokeWidth="1" />
+                        <circle cx="6" cy="9" r="1.5" fill="#94a3b8" fillOpacity="0.4" />
+                        <text x="12" y="11.5" fill="#94a3b8" fontSize="7" fontWeight="bold" fontFamily="sans-serif">T-107</text>
                         {/* Time badge */}
-                        <rect x="28" y="5" width="14" height="8" rx="2" fill="#F5F2EB" />
-                        <text x="35" y="11" fill="#827D72" fontSize="4.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">~10m</text>
+                        <rect x="28" y="5" width="14" height="8" rx="2" fill="#f4f8fa" />
+                        <text x="35" y="11" fill="#94a3b8" fontSize="4.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">~10m</text>
                       </g>
                     </g>
                     
                     {/* Queue Card 3 (T-108: ~15m wait) */}
                     <g transform="translate(0, 58)">
                       <g className="queue-card-3">
-                        <rect x="0" y="0" width="46" height="18" rx="4" fill="white" stroke="#F0EDE8" strokeWidth="1" opacity="0.75" />
-                        <circle cx="6" cy="9" r="1.5" fill="#827D72" fillOpacity="0.3" />
-                        <text x="12" y="11.5" fill="#827D72" fontSize="7" fontWeight="bold" fillOpacity="0.7" fontFamily="sans-serif">T-108</text>
+                        <rect x="0" y="0" width="46" height="18" rx="4" fill="white" stroke="#e2ecf0" strokeWidth="1" opacity="0.75" />
+                        <circle cx="6" cy="9" r="1.5" fill="#94a3b8" fillOpacity="0.3" />
+                        <text x="12" y="11.5" fill="#94a3b8" fontSize="7" fontWeight="bold" fillOpacity="0.7" fontFamily="sans-serif">T-108</text>
                         {/* Time badge */}
-                        <rect x="28" y="5" width="14" height="8" rx="2" fill="#F5F2EB" opacity="0.75" />
-                        <text x="35" y="11" fill="#827D72" fontSize="4.5" fontWeight="bold" textAnchor="middle" fillOpacity="0.75" fontFamily="sans-serif">~15m</text>
+                        <rect x="28" y="5" width="14" height="8" rx="2" fill="#f4f8fa" opacity="0.75" />
+                        <text x="35" y="11" fill="#94a3b8" fontSize="4.5" fontWeight="bold" textAnchor="middle" fillOpacity="0.75" fontFamily="sans-serif">~15m</text>
                       </g>
                     </g>
                   </g>
 
                   {/* Flow line 1 (Waiting list to Hot Seat) */}
-                  <path d="M 54 36 Q 62 36 68 40" stroke="#EBE7E0" strokeWidth="1" strokeDasharray="3, 3" fill="none" />
-                  <path d="M 54 36 Q 62 36 68 40" stroke="#527E53" strokeWidth="1" strokeDasharray="5, 10" fill="none" className="flow-queue-line-1" />
+                  <path d="M 54 36 Q 62 36 68 40" stroke="#e2ecf0" strokeWidth="1" strokeDasharray="3, 3" fill="none" />
+                  <path d="M 54 36 Q 62 36 68 40" stroke="#0078a3" strokeWidth="1" strokeDasharray="5, 10" fill="none" className="flow-queue-line-1" />
 
                   {/* Middle Column: Hot Seat */}
                   <g transform="translate(68, 10)" className="hot-seat-container">
                     {/* Header */}
-                    <text x="27" y="8" fill="#527E53" fillOpacity="0.9" fontSize="6" fontWeight="bold" letterSpacing="0.8" textAnchor="middle" fontFamily="sans-serif">HOT SEAT</text>
+                    <text x="27" y="8" fill="#0078a3" fillOpacity="0.9" fontSize="6" fontWeight="bold" letterSpacing="0.8" textAnchor="middle" fontFamily="sans-serif">HOT SEAT</text>
                     
                     {/* Hot Seat Card */}
-                    <rect x="0" y="14" width="54" height="62" rx="6" fill="#FAF8F5" stroke="#527E53" strokeWidth="1.2" className="shadow-sm" />
+                    <rect x="0" y="14" width="54" height="62" rx="6" fill="#f4f8fa" stroke="#0078a3" strokeWidth="1.2" className="shadow-sm" />
                     
                     {/* Armchair Graphic */}
                     <g transform="translate(11, 32)">
                       {/* Chair Pedestal/Legs */}
-                      <path d="M 16 22 L 16 28 M 8 28 L 24 28" stroke="#827D72" strokeWidth="1.2" strokeLinecap="round" />
+                      <path d="M 16 22 L 16 28 M 8 28 L 24 28" stroke="#94a3b8" strokeWidth="1.2" strokeLinecap="round" />
                       {/* Armrests */}
-                      <path d="M 4 14 Q 4 20 8 20 M 28 14 Q 28 20 24 20" stroke="#827D72" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+                      <path d="M 4 14 Q 4 20 8 20 M 28 14 Q 28 20 24 20" stroke="#94a3b8" strokeWidth="1.2" fill="none" strokeLinecap="round" />
                       {/* Backrest */}
-                      <path d="M 8 12 C 8 4, 24 4, 24 12 Z" fill="white" stroke="#827D72" strokeWidth="1.2" />
+                      <path d="M 8 12 C 8 4, 24 4, 24 12 Z" fill="white" stroke="#94a3b8" strokeWidth="1.2" />
                       {/* Seat Cushion */}
-                      <path d="M 6 15 C 6 12, 26 12, 26 15 L 24 21 C 24 21, 8 21, 8 21 Z" fill="#E6F4EA" stroke="#527E53" strokeWidth="1.2" />
+                      <path d="M 6 15 C 6 12, 26 12, 26 15 L 24 21 C 24 21, 8 21, 8 21 Z" fill="#e0f2fe" stroke="#0078a3" strokeWidth="1.2" />
                     </g>
 
                     {/* Token T-105 sitting/hovering on chair */}
                     <g transform="translate(13, 20)">
                       <g className="hot-seat-token">
-                        <rect x="0" y="0" width="28" height="12" rx="3.5" fill="#527E53" />
+                        <rect x="0" y="0" width="28" height="12" rx="3.5" fill="#0078a3" />
                         <text x="14" y="8.5" fill="white" fontSize="6.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">T-105</text>
                       </g>
                     </g>
                     
                     {/* Next/On-Deck Badge */}
                     <g transform="translate(15, 64)">
-                      <rect x="0" y="0" width="24" height="7" rx="2" fill="#E6F4EA" />
-                      <text x="12" y="5.5" fill="#527E53" fontSize="4.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">ON DECK</text>
+                      <rect x="0" y="0" width="24" height="7" rx="2" fill="#e0f2fe" />
+                      <text x="12" y="5.5" fill="#0078a3" fontSize="4.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">ON DECK</text>
                     </g>
 
                     {/* Glow pulse around the token */}
-                    <circle cx="27" cy="26" r="16" fill="none" stroke="#527E53" strokeWidth="0.8" className="hot-seat-ping" />
+                    <circle cx="27" cy="26" r="16" fill="none" stroke="#0078a3" strokeWidth="0.8" className="hot-seat-ping" />
                   </g>
 
                   {/* Flow line 2 (Hot Seat to Serving Kiosk) */}
-                  <path d="M 124 45 Q 130 32 136 32" stroke="#EBE7E0" strokeWidth="1" strokeDasharray="3, 3" fill="none" />
-                  <path d="M 124 45 Q 130 32 136 32" stroke="#527E53" strokeWidth="1" strokeDasharray="5, 10" fill="none" className="flow-queue-line-2" />
+                  <path d="M 124 45 Q 130 32 136 32" stroke="#e2ecf0" strokeWidth="1" strokeDasharray="3, 3" fill="none" />
+                  <path d="M 124 45 Q 130 32 136 32" stroke="#0078a3" strokeWidth="1" strokeDasharray="5, 10" fill="none" className="flow-queue-line-2" />
 
                   {/* Right Column: Serving Kiosk Display */}
                   <g transform="translate(136, 10)" className="serving-kiosk">
                     {/* Header */}
-                    <text x="29" y="8" fill="#827D72" fillOpacity="0.8" fontSize="6" fontWeight="bold" letterSpacing="0.8" textAnchor="middle" fontFamily="sans-serif">NOW SERVING</text>
+                    <text x="29" y="8" fill="#94a3b8" fillOpacity="0.8" fontSize="6" fontWeight="bold" letterSpacing="0.8" textAnchor="middle" fontFamily="sans-serif">NOW SERVING</text>
                     
                     {/* Kiosk Board Outline */}
-                    <rect x="0" y="14" width="58" height="62" rx="6" fill="white" stroke="#EBE7E0" strokeWidth="1.2" className="shadow-md" />
+                    <rect x="0" y="14" width="58" height="62" rx="6" fill="white" stroke="#e2ecf0" strokeWidth="1.2" className="shadow-md" />
                     
                     {/* Kiosk Screen Header */}
-                    <path d="M 0 19 Q 0 14 5 14 L 53 14 Q 58 14 58 19 L 58 27 L 0 27 Z" fill="#22382E" />
-                    <text x="29" y="22" fill="#FAF8F5" fontSize="5.5" fontWeight="extrabold" textAnchor="middle" letterSpacing="0.4" fontFamily="sans-serif">CABIN 01</text>
+                    <path d="M 0 19 Q 0 14 5 14 L 53 14 Q 58 14 58 19 L 58 27 L 0 27 Z" fill="#0078a3" />
+                    <text x="29" y="22" fill="#f4f8fa" fontSize="5.5" fontWeight="extrabold" textAnchor="middle" letterSpacing="0.4" fontFamily="sans-serif">CABIN 01</text>
                     
                     {/* Serving Token Number */}
-                    <text x="29" y="49" fill="#527E53" fontSize="13" fontWeight="900" textAnchor="middle" fontFamily="sans-serif" className="serving-token-text">T-104</text>
+                    <text x="29" y="49" fill="#0078a3" fontSize="13" fontWeight="900" textAnchor="middle" fontFamily="sans-serif" className="serving-token-text">T-104</text>
                     
                     {/* Active Status Badge */}
-                    <rect x="15" y="56" width="28" height="8" rx="2" fill="#FAF8F5" stroke="#F0EDE8" strokeWidth="0.8" />
-                    <circle cx="20" cy="60" r="1.5" fill="#527E53" className="serving-live-dot" />
-                    <text x="32" y="62" fill="#827D72" fontSize="4.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">ACTIVE</text>
+                    <rect x="15" y="56" width="28" height="8" rx="2" fill="#f4f8fa" stroke="#e2ecf0" strokeWidth="0.8" />
+                    <circle cx="20" cy="60" r="1.5" fill="#0078a3" className="serving-live-dot" />
+                    <text x="32" y="62" fill="#94a3b8" fontSize="4.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">ACTIVE</text>
 
                     {/* Active Live Status Pulse */}
-                    <circle cx="51" cy="20.5" r="1.2" fill="#A9DFBF" className="serving-live-dot" />
-                    <circle cx="51" cy="20.5" r="3" fill="none" stroke="#A9DFBF" strokeWidth="0.6" className="serving-live-ping" />
+                    <circle cx="51" cy="20.5" r="1.2" fill="#7dd3fc" className="serving-live-dot" />
+                    <circle cx="51" cy="20.5" r="3" fill="none" stroke="#7dd3fc" strokeWidth="0.6" className="serving-live-ping" />
                   </g>
                   
                 </svg>
@@ -484,7 +484,7 @@ export function FeaturesSection() {
 
               {/* Text side (rendered second on desktop, first on mobile) */}
               <div className="space-y-3 md:col-span-5 order-1 md:order-2 md:pl-4">
-                <h3 className="text-lg font-bold text-neutral-900 group-hover:text-[#527E53] transition-colors duration-300">
+                <h3 className="text-lg font-bold text-neutral-900 group-hover:text-[#0078a3] transition-colors duration-300">
                   Live Queue Management
                 </h3>
                 <p className="text-xs text-neutral-500/90 leading-relaxed">
@@ -636,11 +636,11 @@ export function FeaturesSection() {
         }
 
         @keyframes payButtonState {
-          0%, 8% { opacity: 0; transform: translateY(4px); fill: #A9DFBF; }
-          18%, 28% { opacity: 1; transform: translateY(0); fill: #A9DFBF; }
-          30% { transform: translateY(0) scale(0.95); fill: #A9DFBF; }
-          32%, 52% { transform: translateY(0) scale(1); fill: #2D4A3D; }
-          55%, 85% { fill: #527E53; }
+          0%, 8% { opacity: 0; transform: translateY(4px); fill: #7dd3fc; }
+          18%, 28% { opacity: 1; transform: translateY(0); fill: #7dd3fc; }
+          30% { transform: translateY(0) scale(0.95); fill: #7dd3fc; }
+          32%, 52% { transform: translateY(0) scale(1); fill: #0a5a75; }
+          55%, 85% { fill: #0078a3; }
           95%, 100% { opacity: 0; transform: translateY(4px); }
         }
         .pay-button {
@@ -773,7 +773,7 @@ export function FeaturesSection() {
         }
 
         @keyframes activeTokenGlow {
-          0%, 100% { fill: #527E53; opacity: 1; }
+          0%, 100% { fill: #0078a3; opacity: 1; }
           50% { fill: #6AA56C; opacity: 0.85; }
         }
         .serving-token-text {

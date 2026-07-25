@@ -1,22 +1,17 @@
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
-import { redirect } from "next/navigation"
 import { prisma } from "@/lib/db"
-import { AdminDashboard } from "@/components/admin/admin-dashboard"
+import { EnquiriesChart } from "@/components/admin/enquiries-chart"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 
 export const metadata = {
-  title: "Admin Dashboard | Evergreen",
+  title: "Admin Dashboard | Evergreen Diagnostic & Polyclinic",
 }
 
 export default async function AdminPage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  })
-
-  if (!session) {
-    redirect("/login")
-  }
-
   const [inquiries, doctors, tests] = await Promise.all([
     prisma.inquiry.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.doctor.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
@@ -28,39 +23,80 @@ export default async function AdminPage() {
   const bookedInquiries = inquiries.filter((i) => i.status === "BOOKED").length
 
   return (
-    <AdminDashboard
-      user={session.user}
-      inquiries={inquiries.map((i) => ({
-        id: i.id,
-        fullName: i.fullName,
-        phone: i.phone,
-        email: i.email,
-        serviceInterest: i.serviceInterest,
-        preferredChannel: i.preferredChannel,
-        preferredDate: i.preferredDate,
-        message: i.message,
-        status: i.status,
-        createdAt: i.createdAt,
-      }))}
-      doctors={doctors.map((d) => ({
-        id: d.id,
-        name: d.name,
-        specialty: d.specialty,
-        experience: d.experience,
-        description: d.description,
-        image: d.image,
-        sortOrder: d.sortOrder,
-      }))}
-      tests={tests.map((t) => ({
-        id: t.id,
-        name: t.name,
-        details: t.details,
-        category: t.category,
-        sortOrder: t.sortOrder,
-      }))}
-      totalInquiries={totalInquiries}
-      newInquiries={newInquiries}
-      bookedInquiries={bookedInquiries}
-    />
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <p className="text-sm text-muted-foreground">
+          Overview of enquiries, doctors and tests.
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Total Inquiries
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{totalInquiries}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              New
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{newInquiries}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Booked
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{bookedInquiries}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Active Doctors
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{doctors.length}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <EnquiriesChart
+        inquiries={inquiries.map((i) => ({
+          id: i.id,
+          status: i.status,
+          createdAt: i.createdAt,
+        }))}
+        totals={{
+          enquiries: totalInquiries,
+          new: newInquiries,
+          booked: bookedInquiries,
+        }}
+      />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-medium text-muted-foreground">
+            Active Lab Tests
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-3xl font-bold">{tests.length}</p>
+        </CardContent>
+      </Card>
+    </div>
   )
 }

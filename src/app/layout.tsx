@@ -29,8 +29,8 @@ const brockmann = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Evergreen Diagnostics",
-  description: "Evergreen Diagnostics showcases doctors, test offerings, and online consultation enquiries.",
+  title: "Evergreen Diagnostic & Polyclinic",
+  description: "Evergreen Diagnostic & Polyclinic showcases doctors, test offerings, and online consultation enquiries.",
 };
 
 export default function RootLayout({
@@ -40,7 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cn(brockmann.variable)} suppressHydrationWarning>
-      <body className={cn(brockmann.className)}>
+      <body className={cn(brockmann.className)} suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <ThirdPartyErrorSuppression />
           <TooltipProvider>{children}</TooltipProvider>

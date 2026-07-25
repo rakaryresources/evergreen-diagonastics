@@ -31,12 +31,12 @@ export function FinancialBenefits() {
   return (
     <section className="bg-white pb-20 md:pb-28">
       <div className="max-w-[1360px] mx-auto px-6 md:px-8">
-        <div className="bg-[#22382E] border border-[#2D4A3D] rounded-3xl p-8 md:p-14 hover:shadow-[0_16px_40px_rgba(34,56,46,0.25)] transition-all duration-500 relative overflow-hidden">
+        <div className="bg-[#0078a3] border border-[#0a5a75] rounded-3xl p-8 md:p-14 hover:shadow-[0_16px_40px_rgba(34,56,46,0.25)] transition-all duration-500 relative overflow-hidden">
           {/* Subtle decorative glowing lights */}
           <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-emerald-500/10 blur-[100px] pointer-events-none"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-[#C4F853]/5 blur-[100px] pointer-events-none"></div>
+          <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-[#e5a93b]/5 blur-[100px] pointer-events-none"></div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 divide-y divide-[#2D4A3D]/40 md:divide-y-0 md:divide-x divide-[#2D4A3D]/40 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 divide-y divide-[#0a5a75]/40 md:divide-y-0 md:divide-x divide-[#0a5a75]/40 relative z-10">
             {benefits.map((item, idx) => (
               <div 
                 key={idx} 
@@ -47,10 +47,10 @@ export function FinancialBenefits() {
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="text-4xl md:text-5xl font-extrabold text-[#A9DFBF] tracking-tight group-hover:scale-105 origin-left transition-transform duration-300">
+                  <div className="text-4xl md:text-5xl font-extrabold text-[#7dd3fc] tracking-tight group-hover:scale-105 origin-left transition-transform duration-300">
                     {item.stat}
                   </div>
-                  <h3 className="text-base font-bold text-[#FAF8F5] tracking-tight">
+                  <h3 className="text-base font-bold text-[#f4f8fa] tracking-tight">
                     {item.title}
                   </h3>
                   <p className="text-xs text-[#D1DDD3]/85 leading-relaxed font-normal">
@@ -58,7 +58,7 @@ export function FinancialBenefits() {
                   </p>
                 </div>
                 <div className="mt-6">
-                  <Link href={item.href} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A9DFBF] hover:text-white transition-colors duration-300">
+                  <Link href={item.href} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7dd3fc] hover:text-white transition-colors duration-300">
                     {item.linkText} <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform duration-300" />
                   </Link>
                 </div>

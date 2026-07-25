@@ -58,7 +58,7 @@ export function InquiryForm({ doctors, tests }: InquiryFormProps) {
           <select
             name="preferredChannel"
             defaultValue="Call"
-            className="h-11 w-full rounded-2xl border border-black/10 bg-[#f8f4ec] px-4 text-sm text-[#132a23] outline-none transition focus:border-[#16362f]"
+            className="h-11 w-full rounded-2xl border border-black/10 bg-[#f8f4ec] px-4 text-sm text-[#132a23] outline-none transition focus:border-[#0078a3]"
           >
             <option value="Call">Call me</option>
             <option value="WhatsApp">WhatsApp</option>
@@ -72,7 +72,7 @@ export function InquiryForm({ doctors, tests }: InquiryFormProps) {
             name="serviceInterest"
             defaultValue=""
             required
-            className="h-11 w-full rounded-2xl border border-black/10 bg-[#f8f4ec] px-4 text-sm text-[#132a23] outline-none transition focus:border-[#16362f]"
+            className="h-11 w-full rounded-2xl border border-black/10 bg-[#f8f4ec] px-4 text-sm text-[#132a23] outline-none transition focus:border-[#0078a3]"
           >
             <option value="" disabled>
               Choose a doctor or test
@@ -105,7 +105,7 @@ export function InquiryForm({ doctors, tests }: InquiryFormProps) {
             name="message"
             rows={5}
             placeholder="Tell us what you need help with."
-            className="w-full rounded-[1.25rem] border border-black/10 bg-[#f8f4ec] px-4 py-3 text-sm text-[#132a23] outline-none transition placeholder:text-[#7b8d85] focus:border-[#16362f]"
+            className="w-full rounded-[1.25rem] border border-black/10 bg-[#f8f4ec] px-4 py-3 text-sm text-[#132a23] outline-none transition placeholder:text-[#7b8d85] focus:border-[#0078a3]"
           />
         </label>
       </div>
@@ -114,7 +114,7 @@ export function InquiryForm({ doctors, tests }: InquiryFormProps) {
         <p className="text-sm text-[#5f7169]">
           {state.message ? state.message : "We will respond with the next available slot."}
         </p>
-        <Button type="submit" size="lg" className="h-12 rounded-full bg-[#16362f] px-6 text-sm font-semibold text-[#f6f2ea] hover:bg-[#16362f]/95" disabled={pending}>
+        <Button type="submit" size="lg" className="h-12 rounded-full bg-[#0078a3] px-6 text-sm font-semibold text-[#f4f8fa] hover:bg-[#0078a3]/95" disabled={pending}>
           {pending ? "Sending..." : "Submit enquiry"}
         </Button>
       </div>

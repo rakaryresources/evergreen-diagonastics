@@ -1,4 +1,4 @@
-# Evergreen Diagnostic
+# Evergreen Diagnostic.
 
 Next.js App Router scaffold for a medical diagnostic platform with individual,
 family, and business billing support.

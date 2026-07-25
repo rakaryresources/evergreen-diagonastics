@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 
-const PUBLIC_PATHS = ["/", "/login"]
+const PUBLIC_PATHS = ["/", "/login", "/doctors", "/tests", "/lab-tests", "/clinics", "/cart", "/medicine", "/terms", "/privacy", "/contact", "/help", "/about"]
 const PUBLIC_API_PATHS = ["/api/auth", "/api/inquiries/export"]
 
 function isPublicPath(pathname: string) {

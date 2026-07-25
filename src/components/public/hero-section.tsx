@@ -13,7 +13,7 @@ export function HeroSection() {
           style={{ backgroundImage: "url('/hero.png')" }}
         >
           <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-black/75"></div>
-          <div className="absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[720px] rounded-full bg-emerald-400/15 blur-[120px]"></div>
+          <div className="absolute -top-24 left-1/2 -translate-x-1/2 h-72 w-[720px] rounded-full bg-sky-400/15 blur-[120px]"></div>
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.08),transparent_55%)]"></div>
           {/* Subtle Grid Backdrop overlay */}
           {/* <div className="absolute inset-0 opacity-[0.08] pointer-events-none">
@@ -30,19 +30,19 @@ export function HeroSection() {
           {/* Text Content */}
           <div className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center">
             {/* Version Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] tracking-tightuppercase text-white/80 backdrop-blur-md mb-8">
-              Built for Diagnostics Teams
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] tracking-tight uppercase text-white/80 backdrop-blur-md mb-8">
+              Healthcare Enquiries Made Simple
             </div>
 
             {/* Headline */}
             <h1 className="text-[clamp(2.6rem,6vw,4.6rem)] text-white tracking-tight leading-[1.05]">
-              Run smarter diagnostics,
-              <span className="block text-white/90">care for patients faster.</span>
+              Find doctors and lab tests,
+              <span className="block text-white/90">without the hassle.</span>
             </h1>
 
             {/* Subtext Description */}
             <p className="text-white/75 text-md max-w-[56ch] mt-6 mb-9 leading-[1.7]">
-              Book tests, deliver real-time lab reports, and manage billing across clinics, staff, and business partners in one secure system.
+              Browse verified specialists, diagnostic tests, and health packages. Submit an enquiry and our team will call you back to confirm everything — simple, straightforward, and stress-free.
             </p>
 
             {/* Email Input Field & Glow Button inside a unified pill container */}
@@ -50,12 +50,12 @@ export function HeroSection() {
               <div className="flex items-center bg-white/10 border border-white/15 rounded-lg px-4 py-2 flex-1 focus-within:border-white/30 focus-within:bg-white/15 transition-all">
                 <input
                   type="email"
-                  placeholder="Enter your work email"
+                  placeholder="Enter your email to get started"
                   className="flex-1 bg-transparent text-sm text-white placeholder:text-white/35 outline-none"
                 />
               </div>
               <div className="flex items-center gap-3 justify-center">
-                <button className="bg-[#C4F853] hover:bg-[#b8ef47] text-[#0B3A2E] font-semibold px-7 py-2 rounded-lg transition-all active:scale-98 cursor-pointer text-sm tracking-wide">
+                <button className="bg-[#e5a93b] hover:bg-[#d89727] text-[#0078a3] font-semibold px-7 py-2 rounded-lg transition-all active:scale-98 cursor-pointer text-sm tracking-wide">
                   Get started
                 </button>
               </div>

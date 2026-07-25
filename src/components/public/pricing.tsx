@@ -4,170 +4,86 @@ import { useState } from "react"
 import { Check } from "@/components/ui/icons"
 
 export function Pricing() {
-  const [billingType, setBillingType] = useState<"individual" | "enterprise">("individual")
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annually">("monthly")
-
-  // Pricing Data structures
-  const plans = {
-    individual: {
-      free: {
-        title: "Free",
-        desc: "Get started with essential features at no cost",
-        price: "₹0",
-        features: [
-          "10 free monthly bookings",
-          "Unlock core scheduling platform",
-          "Build elegant Web and Mobile profiles",
-          "Access basic diagnostic catalog",
-          "One-click patient notifications"
-        ],
-        ctaText: "Try Evergreen",
-        ctaHref: "#"
-      },
-      standard: {
-        title: "Standard",
-        desc: "Perfect for growing clinics",
-        priceMonthly: "₹499",
-        priceAnnual: "₹399",
-        originalPrice: "₹1,649",
-        tag: "1st month offer",
-        features: [
-          "Manage phlebotomist schedules",
-          "Private clinic dashboard",
-          "100 bookings per month",
-          "Purchase extra credits as needed",
-          "WhatsApp & SMS integration",
-          "Export reports to PDF"
-        ],
-        ctaText: "Try Evergreen",
-        ctaHref: "#"
-      },
-      pro: {
-        title: "Pro",
-        desc: "Built for serious clinics and labs",
-        priceMonthly: "₹13,849",
-        priceAnnual: "₹11,079",
-        features: [
-          "Unlimited bookings & reports",
-          "Advanced specimen TAT tracking",
-          "System alerts custom template",
-          "Create customized patient portals",
-          "High-performance processing dashboard",
-          "750 premium WhatsApp alerts",
-          "Priority patient support"
-        ],
-        ctaText: "Try Evergreen",
-        ctaHref: "#"
-      }
-    },
-    enterprise: {
-      free: {
-        title: "Standard Practice",
-        desc: "Optimized for group medical practices",
-        price: "₹4,999",
-        features: [
-          "Up to 5 clinic locations",
-          "500 monthly bookings per clinic",
-          "Central administrator dashboard",
-          "Advanced TAT analytics",
-          "Custom branding on reports",
-          "Standard HL7 integration support"
-        ],
-        ctaText: "Start Free Trial",
-        ctaHref: "#"
-      },
-      standard: {
-        title: "Pro Health Network",
-        desc: "For multi-specialty regional laboratory chains",
-        priceMonthly: "₹24,999",
-        priceAnnual: "₹19,999",
-        originalPrice: "₹34,999",
-        tag: "Network Launch Offer",
-        features: [
-          "Up to 25 clinic locations",
-          "Unlimited monthly bookings",
-          "Central billing & dispatch dashboard",
-          "Auto-specimen routing to nearest lab",
-          "Custom SMS/WhatsApp sender IDs",
-          "Advanced HL7 & FHIR integration",
-          "Dedicated account manager"
-        ],
-        ctaText: "Start Free Trial",
-        ctaHref: "#"
-      },
-      pro: {
-        title: "Custom Solutions",
-        desc: "Tailored services for major hospital networks",
-        priceMonthly: "Custom",
-        priceAnnual: "Custom",
-        features: [
-          "Unlimited clinic locations",
-          "Full hospital network integration (EMR)",
-          "Custom software white-labeling",
-          "On-premise / private cloud hosting support",
-          "Custom legal, security & uptime SLAs",
-          "Dedicated solutions engineer",
-          "24/7/365 dedicated developer hotline"
-        ],
-        ctaText: "Contact Sales",
-        ctaHref: "#"
-      }
-    }
-  }
-
-  const currentPlans = plans[billingType]
   const isAnnually = billingPeriod === "annually"
 
-  const getAnnualBilledAmount = (planKey: "standard" | "pro") => {
-    if (billingType === "individual") {
-      return planKey === "standard" ? "₹4,788" : "₹1,32,948"
-    } else {
-      return planKey === "standard" ? "₹2,39,988" : ""
-    }
-  }
+  const plans = [
+    {
+      key: "basic",
+      title: "Basic",
+      desc: "Start your health journey at no cost.",
+      price: "Free",
+      period: "",
+      features: [
+        "Browse doctors & lab tests",
+        "Submit unlimited enquiries",
+        "Standard callback within 24–48 hrs",
+        "Access health tips & articles",
+        "Email support",
+      ],
+      cta: "Start for Free",
+      ctaHref: "/doctors",
+      featured: false,
+    },
+    {
+      key: "health-pass",
+      title: "Health Pass",
+      desc: "Priority care with real savings on diagnostics.",
+      priceMonthly: "₹299",
+      priceAnnual: "₹2,999",
+      period: "/ month",
+      savings: "Save ₹589 yearly",
+      features: [
+        "Everything in Basic",
+        "Priority callback within 4 hours",
+        "15% off all lab tests & packages",
+        "1 free basic health checkup / year",
+        "Dedicated WhatsApp support",
+        "Priority doctor appointment slots",
+      ],
+      cta: "Get Health Pass",
+      ctaHref: "/contact",
+      featured: true,
+    },
+    {
+      key: "family-care",
+      title: "Family Care",
+      desc: "Complete coverage for you and your loved ones.",
+      priceMonthly: "₹799",
+      priceAnnual: "₹7,999",
+      period: "/ month",
+      savings: "Save ₹1,589 yearly",
+      features: [
+        "Everything in Health Pass",
+        "Covers up to 4 family members",
+        "25% off all lab tests & packages",
+        "Free home sample collection",
+        "2 free comprehensive checkups / year",
+        "Unlimited priority enquiries",
+        "Personal health concierge",
+      ],
+      cta: "Get Family Care",
+      ctaHref: "/contact",
+      featured: false,
+    },
+  ]
 
   return (
-    <section className="bg-white py-20 md:py-28 ">
+    <section className="bg-white py-20 md:py-28">
       <div className="max-w-[1360px] mx-auto px-6 md:px-8 space-y-12">
-        
         {/* Title and Subtitle */}
         <div className="text-center space-y-4 max-w-[600px] mx-auto">
           <h2 className="text-3xl md:text-4xl lg:text-[42px] font-bold text-neutral-900 tracking-tight leading-tight">
-            Transparent pricing for every builder
+            Care plans that fit your life
           </h2>
           <p className="text-sm text-neutral-500 leading-relaxed">
-            Choose the plan that fits your building ambitions. From weekend projects to enterprise applications, we&apos;ve got you covered.
+            Choose a membership that matches your health needs. From free browsing to full family coverage - better care, real savings.
           </p>
         </div>
 
-        {/* Global Controls */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-          {/* Individual vs Enterprise Tab Switcher */}
-          <div className="flex bg-[#F0EDE8]/70 p-1 rounded-full border border-[#EBE7E0]/60">
-            <button
-              onClick={() => setBillingType("individual")}
-              className={`px-7 py-2.5 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${
-                billingType === "individual"
-                  ? "bg-white text-neutral-900 shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-900"
-              }`}
-            >
-              Individual
-            </button>
-            <button
-              onClick={() => setBillingType("enterprise")}
-              className={`px-7 py-2.5 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${
-                billingType === "enterprise"
-                  ? "bg-white text-neutral-900 shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-900"
-              }`}
-            >
-              Enterprise
-            </button>
-          </div>
-
-          {/* Global Billing Period Switcher */}
-          <div className="flex bg-[#F0EDE8]/70 p-1 rounded-full border border-[#EBE7E0]/60 select-none">
+        {/* Billing Period Switcher */}
+        <div className="flex items-center justify-center gap-6">
+          <div className="flex bg-[#e2ecf0]/70 p-1 rounded-full border border-[#e2ecf0]/60 select-none">
             <button
               onClick={() => setBillingPeriod("monthly")}
               className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${
@@ -187,211 +103,154 @@ export function Pricing() {
               }`}
             >
               Annually
-              <span className="bg-[#E2F7EB] text-[#059669] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border border-[#d5f4e1]">
-                Save 20%
+              <span className="bg-[#e0f2fe] text-[#0284c7] text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border border-[#bae6fd]">
+                Save more
               </span>
             </button>
           </div>
         </div>
 
-        {/* 3-Card Layout Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-8 items-stretch">
-          
-          {/* Card 1: Free / Standard Practice */}
-          <div className="bg-[#FAF8F5] border border-[#E3DFD5] rounded-3xl p-8 md:p-10 flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.03)] hover:border-[#D4D0C5] transition-all duration-500 min-h-[580px] lg:min-h-[620px]">
-            <div className="space-y-6">
-              {/* Header */}
-              <div className="space-y-1.5">
-                <span className="text-lg font-bold text-neutral-900">
-                  {currentPlans.free.title}
-                </span>
-                <p className="text-xs text-neutral-400 font-normal leading-relaxed max-w-[28ch]">
-                  {currentPlans.free.desc}
-                </p>
-              </div>
-              
-              {/* Price */}
-              <div className="py-2">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight">
-                    {currentPlans.free.price}
-                  </span>
-                  <span className="text-xs text-neutral-400 font-medium">/ month</span>
-                </div>
-              </div>
+        {/* 3-Card Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          {plans.map((plan) => {
+            const isFree = plan.price === "Free"
+            const displayPrice = isFree
+              ? "Free"
+              : isAnnually
+                ? plan.priceAnnual
+                : plan.priceMonthly
 
-              {/* Divider */}
-              <div className="border-t border-[#E3DFD5]/60" />
-
-              {/* Features List */}
-              <div className="space-y-4">
-                <p className="text-[10px] font-bold text-neutral-400 tracking-wider uppercase">
-                  Included Features:
-                </p>
-                <ul className="space-y-3.5">
-                  {currentPlans.free.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <Check className="size-4 text-[#527E53] shrink-0 mt-0.5" strokeWidth={3} />
-                      <span className="text-xs text-neutral-600 leading-normal font-medium">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* CTA Button */}
-            <div className="pt-8">
-              <a 
-                href={currentPlans.free.ctaHref}
-                className="block text-center py-3.5 rounded-full bg-[#22382E] hover:bg-[#1a2c24] text-white transition-all duration-300 font-bold text-xs shadow-sm cursor-pointer"
+            return (
+              <div
+                key={plan.key}
+                className={`relative rounded-3xl p-8 md:p-10 flex flex-col justify-between transition-all duration-500 ${
+                  plan.featured
+                    ? "bg-[#0078a3] border border-[#0a5a75]/60 shadow-[0_20px_50px_rgba(0,50,70,0.12)] hover:shadow-[0_24px_60px_rgba(0,50,70,0.18)] lg:scale-[1.03] lg:-translate-y-2 z-10"
+                    : "bg-[#f4f8fa] border border-[#e2ecf0] hover:shadow-[0_12px_32px_rgba(0,0,0,0.03)] hover:border-[#e2ecf0]/80"
+                }`}
               >
-                {currentPlans.free.ctaText}
-              </a>
-            </div>
-          </div>
-
-          {/* Card 2: Standard / Pro Health Network (Featured Card) */}
-          <div className="bg-[#22382E] border border-[#2D4A3D]/60 rounded-3xl p-8 md:p-10 flex flex-col justify-between shadow-[0_20px_50px_rgba(34,56,46,0.12)] hover:shadow-[0_24px_60px_rgba(34,56,46,0.18)] transition-all duration-500 lg:scale-[1.03] lg:-translate-y-2 z-10 relative min-h-[580px] lg:min-h-[620px]">
-            {/* Most Popular Floating Badge */}
-            <div className="absolute -top-3.5 left-8 bg-[#E2F7EB] text-[#0A3A2E] border border-[#d5f4e1] text-[9px] uppercase font-bold tracking-widest px-3.5 py-1 rounded-full shadow-sm">
-              Most Popular
-            </div>
-
-            <div className="space-y-6">
-              {/* Header */}
-              <div className="space-y-1.5">
-                <span className="text-lg font-bold text-white">
-                  {currentPlans.standard.title}
-                </span>
-                <p className="text-xs text-[#D1DDD3]/80 font-normal leading-relaxed max-w-[28ch]">
-                  {currentPlans.standard.desc}
-                </p>
-              </div>
-              
-              {/* Price with Discount */}
-              <div className="py-2">
-                <div className="flex items-center gap-4 flex-wrap">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-                      {isAnnually ? currentPlans.standard.priceAnnual : currentPlans.standard.priceMonthly}
-                    </span>
-                    <span className="text-xs text-[#D1DDD3]/80 font-medium">/ month</span>
+                {/* Featured Badge */}
+                {plan.featured && (
+                  <div className="absolute -top-3.5 left-8 bg-[#e0f2fe] text-[#005c73] border border-[#bae6fd] text-[9px] uppercase font-bold tracking-widest px-3.5 py-1 rounded-full shadow-sm">
+                    Most Popular
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    {currentPlans.standard.originalPrice && (
-                      <span className="text-xs text-[#D1DDD3]/60 line-through">
-                        {currentPlans.standard.originalPrice}
-                      </span>
-                    )}
-
-                    {currentPlans.standard.tag && (
-                      <span className="bg-[#FAF8F5]/10 text-[#A9DFBF] text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border border-[#FAF8F5]/10">
-                        {currentPlans.standard.tag}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {isAnnually && (
-                  <p className="text-[10px] text-[#A9DFBF] font-medium mt-1.5">
-                    Billed annually ({getAnnualBilledAmount("standard")}/yr)
-                  </p>
                 )}
-              </div>
 
-              {/* Divider */}
-              <div className="border-t border-[#2D4A3D]/60" />
+                <div className="space-y-6">
+                  {/* Header */}
+                  <div className="space-y-1.5">
+                    <span
+                      className={`text-lg font-bold ${
+                        plan.featured ? "text-white" : "text-neutral-900"
+                      }`}
+                    >
+                      {plan.title}
+                    </span>
+                    <p
+                      className={`text-xs font-normal leading-relaxed max-w-[30ch] ${
+                        plan.featured ? "text-[#D1E0E3]/80" : "text-neutral-400"
+                      }`}
+                    >
+                      {plan.desc}
+                    </p>
+                  </div>
 
-              {/* Features List */}
-              <div className="space-y-4">
-                <p className="text-[10px] font-bold text-[#A9DFBF]/80 tracking-wider uppercase">
-                  Everything in {billingType === "individual" ? "Free" : "Standard Practice"}, plus:
-                </p>
-                <ul className="space-y-3.5">
-                  {currentPlans.standard.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <Check className="size-4 text-[#A9DFBF] shrink-0 mt-0.5" strokeWidth={3} />
-                      <span className="text-xs text-[#D1DDD3]/90 leading-normal font-medium">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+                  {/* Price */}
+                  <div className="py-2">
+                    <div className="flex items-baseline gap-1 flex-wrap">
+                      <span
+                        className={`text-4xl md:text-5xl font-extrabold tracking-tight ${
+                          plan.featured ? "text-white" : "text-neutral-900"
+                        }`}
+                      >
+                        {displayPrice}
+                      </span>
+                      {!isFree && (
+                        <span
+                          className={`text-xs font-medium ${
+                            plan.featured ? "text-[#D1E0E3]/80" : "text-neutral-400"
+                          }`}
+                        >
+                          {plan.period}
+                        </span>
+                      )}
+                    </div>
+                    {!isFree && isAnnually && plan.savings && (
+                      <p
+                        className={`text-[10px] font-medium mt-1.5 ${
+                          plan.featured ? "text-[#7dd3fc]" : "text-[#0078a3]"
+                        }`}
+                      >
+                        {plan.savings}
+                      </p>
+                    )}
+                  </div>
 
-            {/* CTA Button */}
-            <div className="pt-8">
-              <a 
-                href={currentPlans.standard.ctaHref}
-                className="block text-center py-3.5 rounded-full bg-[#FAF8F5] hover:bg-[#FAF8F5]/90 text-[#22382E] transition-all duration-300 font-bold text-xs shadow-md cursor-pointer"
-              >
-                {currentPlans.standard.ctaText}
-              </a>
-            </div>
-          </div>
+                  {/* Divider */}
+                  <div
+                    className={`border-t ${
+                      plan.featured ? "border-[#0a5a75]/60" : "border-[#e2ecf0]/60"
+                    }`}
+                  />
 
-          {/* Card 3: Pro / Custom */}
-          <div className="bg-[#FAF8F5] border border-[#E3DFD5] rounded-3xl p-8 md:p-10 flex flex-col justify-between hover:shadow-[0_12px_32px_rgba(0,0,0,0.03)] hover:border-[#D4D0C5] transition-all duration-500 min-h-[580px] lg:min-h-[620px]">
-            <div className="space-y-6">
-              {/* Header */}
-              <div className="space-y-1.5">
-                <span className="text-lg font-bold text-neutral-900">
-                  {currentPlans.pro.title}
-                </span>
-                <p className="text-xs text-neutral-400 font-normal leading-relaxed max-w-[28ch]">
-                  {currentPlans.pro.desc}
-                </p>
-              </div>
-              
-              {/* Price */}
-              <div className="py-2">
-                <div className="flex items-baseline gap-1">
-                  <span className="text-4xl md:text-5xl font-extrabold text-neutral-900 tracking-tight">
-                    {currentPlans.pro.priceMonthly === "Custom" 
-                      ? "Custom" 
-                      : (isAnnually ? currentPlans.pro.priceAnnual : currentPlans.pro.priceMonthly)
-                    }
-                  </span>
-                  {currentPlans.pro.priceMonthly !== "Custom" && (
-                    <span className="text-xs text-neutral-400 font-medium">/ month</span>
+                  {/* Features */}
+                  <div className="space-y-4">
+                    <p
+                      className={`text-[10px] font-bold tracking-wider uppercase ${
+                        plan.featured ? "text-[#7dd3fc]/80" : "text-neutral-400"
+                      }`}
+                    >
+                      {plan.key === "basic" ? "Included:" : `Everything in ${plan.key === "family-care" ? "Health Pass" : "Basic"}, plus:`}
+                    </p>
+                    <ul className="space-y-3.5">
+                      {plan.features.map((feature, idx) => (
+                        <li key={idx} className="flex items-start gap-3">
+                          <Check
+                            className={`size-4 shrink-0 mt-0.5 ${
+                              plan.featured ? "text-[#7dd3fc]" : "text-[#0078a3]"
+                            }`}
+                            strokeWidth={3}
+                          />
+                          <span
+                            className={`text-xs leading-normal font-medium ${
+                              plan.featured
+                                ? "text-[#D1E0E3]/90"
+                                : "text-neutral-600"
+                            }`}
+                          >
+                            {feature}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* CTA */}
+                <div className="pt-8">
+                  <a
+                    href={plan.ctaHref}
+                    className={`block text-center py-3.5 rounded-full font-bold text-xs transition-all duration-300 cursor-pointer ${
+                      plan.featured
+                        ? "bg-white hover:bg-white/90 text-[#0078a3] shadow-md"
+                        : "bg-[#0078a3] hover:bg-[#0a5a75] text-white shadow-sm"
+                    }`}
+                  >
+                    {plan.cta}
+                  </a>
+                  {!isFree && (
+                    <p
+                      className={`text-center text-[10px] mt-3 ${
+                        plan.featured ? "text-[#D1E0E3]/50" : "text-neutral-400"
+                      }`}
+                    >
+                      Contact us to activate your subscription
+                    </p>
                   )}
                 </div>
-                {isAnnually && currentPlans.pro.priceMonthly !== "Custom" && (
-                  <p className="text-[10px] text-neutral-400 font-medium mt-1.5">
-                    Billed annually ({getAnnualBilledAmount("pro")}/yr)
-                  </p>
-                )}
               </div>
-
-              {/* Divider */}
-              <div className="border-t border-[#E3DFD5]/60" />
-
-              {/* Features List */}
-              <div className="space-y-4">
-                <p className="text-[10px] font-bold text-neutral-400 tracking-wider uppercase">
-                  Everything in {billingType === "individual" ? "Standard" : "Pro Health Network"}, plus:
-                </p>
-                <ul className="space-y-3.5">
-                  {currentPlans.pro.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-3">
-                      <Check className="size-4 text-[#527E53] shrink-0 mt-0.5" strokeWidth={3} />
-                      <span className="text-xs text-neutral-600 leading-normal font-medium">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* CTA Button */}
-            <div className="pt-8">
-              <a 
-                href={currentPlans.pro.ctaHref}
-                className="block text-center py-3.5 rounded-full bg-[#22382E] hover:bg-[#1a2c24] text-white transition-all duration-300 font-bold text-xs shadow-sm cursor-pointer"
-              >
-                {currentPlans.pro.ctaText}
-              </a>
-            </div>
-          </div>
-
+            )
+          })}
         </div>
       </div>
     </section>

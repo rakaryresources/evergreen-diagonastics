@@ -14,7 +14,7 @@ export function DashboardMockup() {
             <div className="w-5 h-5 rounded-md bg-emerald-600 flex items-center justify-center text-[10px] text-white font-bold">
               E
             </div>
-            <span className="font-bold text-neutral-900 tracking-tight text-sm">Evergreen Workspace</span>
+            <span className="font-bold text-neutral-900 tracking-tight text-sm">Evergreen Diagnostic & Polyclinic</span>
             <span className="bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded text-[8px] uppercase tracking-wider ml-auto">
               v2.0
             </span>
@@ -82,7 +82,7 @@ export function DashboardMockup() {
           </div>
           <div className="overflow-hidden">
             <div className="font-semibold text-neutral-900 truncate">John Doe</div>
-            <div className="text-[10px] text-neutral-400 truncate">john@evergreen.com</div>
+            <div className="text-[10px] text-neutral-400 truncate">admin@evergreenhealthandlifestyle.com</div>
           </div>
           <ChevronDown className="h-3 w-3 text-neutral-400 ml-auto" />
         </div>
@@ -137,8 +137,8 @@ export function DashboardMockup() {
                 <svg className="w-full h-full" viewBox="0 0 100 30" preserveAspectRatio="none">
                   <defs>
                     <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10B981" stopOpacity="0.25" />
-                      <stop offset="100%" stopColor="#10B981" stopOpacity="0.0" />
+                      <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0.25" />
+                      <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
                   {/* Wavy Area */}
@@ -150,7 +150,7 @@ export function DashboardMockup() {
                   <path
                     d="M0 30 C15 25, 30 18, 45 22 C60 26, 75 10, 100 5"
                     fill="none"
-                    stroke="#10B981"
+                    stroke="#0ea5e9"
                     strokeWidth="1.8"
                     strokeLinecap="round"
                   />
@@ -181,7 +181,7 @@ export function DashboardMockup() {
                     cy="18"
                     r="15.915"
                     fill="none"
-                    stroke="#10B981"
+                    stroke="#0ea5e9"
                     strokeWidth="3.2"
                     strokeDasharray="72 28"
                     strokeDashoffset="0"
@@ -213,7 +213,7 @@ export function DashboardMockup() {
                   <div className="relative w-12 h-12 flex-shrink-0 flex items-center justify-center">
                     <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                       <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F3F4F6" strokeWidth="2.5" />
-                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" strokeWidth="2.5" strokeDasharray="85 15" strokeDashoffset="0" />
+                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#0ea5e9" strokeWidth="2.5" strokeDasharray="85 15" strokeDashoffset="0" />
                     </svg>
                     <span className="absolute text-[8px] font-bold text-emerald-700">85%</span>
                   </div>
@@ -270,7 +270,7 @@ export function DashboardMockup() {
                   <path
                     d="M6 18 A12 12 0 0 1 30 18"
                     fill="none"
-                    stroke="#10B981"
+                    stroke="#0ea5e9"
                     strokeWidth="3.5"
                     strokeLinecap="round"
                     strokeDasharray="27 38" 
